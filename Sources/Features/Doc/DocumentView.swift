@@ -92,7 +92,7 @@ struct DocumentView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar(doc) }
         .safeAreaInset(edge: .bottom) { bottomBar }
-        .navigationDestination(item: $route) { $0.destination }
+        .navigationDestinationCompat(item: $route) { $0.destination }
         .sheet(isPresented: $showExport) { ExportSheet(docID: docID) }
         .sheet(isPresented: $showReorder) { ReorderSheet(docID: docID) }
         .alert("Rename document", isPresented: $showRename) {

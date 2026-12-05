@@ -204,7 +204,7 @@ struct OnboardingView: View {
                 .padding(.horizontal, AP.Space.l)
                 .frame(minHeight: geo.size.height, alignment: .top)
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .scrollBounceBasedOnSizeCompat()
         }
         .apScreen()
         .onAppear {
