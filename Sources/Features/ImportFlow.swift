@@ -210,7 +210,7 @@ private struct ImportSheets: ViewModifier {
                 .ignoresSafeArea()
             }
             .photosPicker(isPresented: $importer.showPhotos, selection: $importer.photoItems, maxSelectionCount: 40, matching: .images)
-            .onChange(of: importer.photoItems) { _, items in
+            .onChangeCompat(of: importer.photoItems) { _, items in
                 if !items.isEmpty { Task { await importer.finishPhotos(store: store) } }
             }
             .fileImporter(isPresented: $importer.showFiles, allowedContentTypes: [.pdf, .image], allowsMultipleSelection: true) { result in

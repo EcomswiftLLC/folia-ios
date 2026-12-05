@@ -104,10 +104,10 @@ struct LibraryView: View {
             .navigationDestination(for: ToolRoute.self) { $0.destination }
         }
         .sheet(isPresented: $showSettings) { SettingsView() }
-        .onChange(of: store.libraryProblem) { _, problem in
+        .onChangeCompat(of: store.libraryProblem) { _, problem in
             if let problem { FoliaAnnounce.post(LibraryProblemBanner.title(problem)) }
         }
-        .onChange(of: importer.openDoc) { _, id in
+        .onChangeCompat(of: importer.openDoc) { _, id in
             guard let id else { return }
             path.append(id)
             importer.openDoc = nil

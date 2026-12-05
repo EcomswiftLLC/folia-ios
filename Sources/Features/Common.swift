@@ -414,10 +414,10 @@ struct FoliaExportBar: View {
             }
         }
         // A result from the previous file must not stay on screen once the file is a different one.
-        .onChange(of: files.map(\.id)) { _, _ in
+        .onChangeCompat(of: files.map(\.id)) { _, _ in
             if status != .saving { status = .idle }
         }
-        .onChange(of: status) { _, new in
+        .onChangeCompat(of: status) { _, new in
             switch new {
             case .saved(let text), .failed(let text): FoliaAnnounce.post(text)
             case .cancelled(let reason): FoliaAnnounce.post(reason.message)

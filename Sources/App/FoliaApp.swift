@@ -56,7 +56,7 @@ struct RootView: View {
         }
         .apScreen()
         .task(id: appState.hasOnboarded) { await startAdsWhenReady() }
-        .onChange(of: ads.adsReady) { _, ready in
+        .onChangeCompat(of: ads.adsReady) { _, ready in
             if ready { RewardedGate.shared.preloadIfPossible() }
         }
     }
@@ -103,7 +103,7 @@ struct MainTabs: View {
                 .tag(Tab.tools)
         }
         .importSheets(importer)
-        .onChange(of: importer.openDoc) { _, id in
+        .onChangeCompat(of: importer.openDoc) { _, id in
             if id != nil { tab = .documents }
         }
     }

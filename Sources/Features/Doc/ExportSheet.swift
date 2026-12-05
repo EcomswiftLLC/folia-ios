@@ -94,7 +94,7 @@ struct ExportSheet: View {
                 ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } }
             }
             .task(id: key) { await prepare() }
-            .onChange(of: options) { _, new in
+            .onChangeCompat(of: options) { _, new in
                 FoliaPrefs.pageSize = new.pageSize
                 FoliaPrefs.quality = new.quality
             }

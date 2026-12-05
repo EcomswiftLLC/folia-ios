@@ -78,7 +78,7 @@ struct SignTool: View {
             Button("Done") { commitText() }
             Button("Cancel", role: .cancel) { editingID = nil }
         }
-        .onChange(of: inputs.first?.id) { _, _ in
+        .onChangeCompat(of: inputs.first?.id) { _, _ in
             items = []
             selectedID = nil
             pageIndex = 0
@@ -88,8 +88,8 @@ struct SignTool: View {
             if demoMarks { seedDemoMarks() }
             #endif
         }
-        .onChange(of: items.count) { _, _ in runner.reset() }
-        .onChange(of: placementsToken) { _, _ in runner.reset() }
+        .onChangeCompat(of: items.count) { _, _ in runner.reset() }
+        .onChangeCompat(of: placementsToken) { _, _ in runner.reset() }
     }
 
     // MARK: Page

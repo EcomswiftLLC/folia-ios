@@ -264,7 +264,7 @@ struct IDCardTool: View {
             }
             ToolResultView(runner: runner, workingText: "Building the sheet")
         }
-        .onChange(of: frontItem) { _, item in
+        .onChangeCompat(of: frontItem) { _, item in
             Task {
                 loadingCard = true
                 let loaded = await load(item)
@@ -274,7 +274,7 @@ struct IDCardTool: View {
                 runner.reset()
             }
         }
-        .onChange(of: backItem) { _, item in
+        .onChangeCompat(of: backItem) { _, item in
             Task {
                 loadingCard = true
                 let loaded = await load(item)

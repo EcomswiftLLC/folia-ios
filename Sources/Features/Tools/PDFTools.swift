@@ -104,7 +104,7 @@ struct MergeTool: View {
             }
             ToolResultView(runner: runner, workingText: "Merging")
         }
-        .onChange(of: inputs.map(\.id)) { _, _ in runner.reset() }
+        .onChangeCompat(of: inputs.map(\.id)) { _, _ in runner.reset() }
     }
 
     private func merge() {
@@ -165,12 +165,12 @@ struct SplitTool: View {
                 ToolResultView(runner: runner, workingText: "Splitting")
             }
         }
-        .onChange(of: inputs.first?.id) { _, _ in
+        .onChangeCompat(of: inputs.first?.id) { _, _ in
             selection = []
             runner.reset()
         }
-        .onChange(of: mode) { _, _ in runner.reset() }
-        .onChange(of: selection) { _, _ in runner.reset() }
+        .onChangeCompat(of: mode) { _, _ in runner.reset() }
+        .onChangeCompat(of: selection) { _, _ in runner.reset() }
     }
 
     private func canRun(_ input: PDFInput) -> Bool {
@@ -250,8 +250,8 @@ struct CompressTool: View {
                 }
             }
         }
-        .onChange(of: inputs.first?.id) { _, _ in runner.reset() }
-        .onChange(of: level) { _, _ in runner.reset() }
+        .onChangeCompat(of: inputs.first?.id) { _, _ in runner.reset() }
+        .onChangeCompat(of: level) { _, _ in runner.reset() }
     }
 
     private func run(_ input: PDFInput) {
@@ -315,11 +315,11 @@ struct NumbersTool: View {
                 ToolResultView(runner: runner, workingText: "Numbering the pages")
             }
         }
-        .onChange(of: inputs.first?.id) { _, _ in runner.reset() }
-        .onChange(of: position) { _, _ in runner.reset() }
-        .onChange(of: format) { _, _ in runner.reset() }
-        .onChange(of: start) { _, _ in runner.reset() }
-        .onChange(of: skipFirst) { _, _ in runner.reset() }
+        .onChangeCompat(of: inputs.first?.id) { _, _ in runner.reset() }
+        .onChangeCompat(of: position) { _, _ in runner.reset() }
+        .onChangeCompat(of: format) { _, _ in runner.reset() }
+        .onChangeCompat(of: start) { _, _ in runner.reset() }
+        .onChangeCompat(of: skipFirst) { _, _ in runner.reset() }
     }
 
     private func run(_ input: PDFInput) {
@@ -405,11 +405,11 @@ struct WatermarkTool: View {
                 ToolResultView(runner: runner, workingText: "Stamping the pages")
             }
         }
-        .onChange(of: inputs.first?.id) { _, _ in runner.reset() }
-        .onChange(of: text) { _, _ in runner.reset() }
-        .onChange(of: tint) { _, _ in runner.reset() }
-        .onChange(of: opacity) { _, _ in runner.reset() }
-        .onChange(of: diagonal) { _, _ in runner.reset() }
+        .onChangeCompat(of: inputs.first?.id) { _, _ in runner.reset() }
+        .onChangeCompat(of: text) { _, _ in runner.reset() }
+        .onChangeCompat(of: tint) { _, _ in runner.reset() }
+        .onChangeCompat(of: opacity) { _, _ in runner.reset() }
+        .onChangeCompat(of: diagonal) { _, _ in runner.reset() }
     }
 
     private func run(_ input: PDFInput) {
@@ -496,12 +496,12 @@ struct LockTool: View {
                 ToolResultView(runner: runner, workingText: mode == .lock ? "Locking" : "Unlocking")
             }
         }
-        .onChange(of: mode) { _, _ in
+        .onChangeCompat(of: mode) { _, _ in
             password = ""
             confirm = ""
             runner.reset()
         }
-        .onChange(of: inputs.first?.id) { _, _ in runner.reset() }
+        .onChangeCompat(of: inputs.first?.id) { _, _ in runner.reset() }
     }
 
     private func run(_ input: PDFInput) {
@@ -582,9 +582,9 @@ struct PDFImagesTool: View {
                 ToolResultView(runner: runner, workingText: "Rendering the pages")
             }
         }
-        .onChange(of: inputs.first?.id) { _, _ in runner.reset() }
-        .onChange(of: format) { _, _ in runner.reset() }
-        .onChange(of: size) { _, _ in runner.reset() }
+        .onChangeCompat(of: inputs.first?.id) { _, _ in runner.reset() }
+        .onChangeCompat(of: format) { _, _ in runner.reset() }
+        .onChangeCompat(of: size) { _, _ in runner.reset() }
     }
 
     private func run(_ input: PDFInput) {
