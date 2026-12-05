@@ -73,7 +73,7 @@ struct FlowLayout: Layout {
         var x = bounds.minX, y = bounds.minY, rowHeight: CGFloat = 0
         for view in subviews {
             let size = view.sizeThatFits(.unspecified)
-            if x + size.width > bounds.maxX, x > bounds.minX {
+            if x + size.width > bounds.maxX + 0.5, x > bounds.minX {   // + 0.5: rounding must not wrap the row that set the width
                 x = bounds.minX
                 y += rowHeight + spacing
                 rowHeight = 0
