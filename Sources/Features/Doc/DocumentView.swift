@@ -32,6 +32,8 @@ enum PageDeletion {
 
 struct DocumentView: View {
     let docID: UUID
+    /// Pushes a tool on the library stack: mixing a second kind of navigation destination into that stack freezes iOS 16.
+    var openTool: (ToolRoute) -> Void = { _ in }
 
     @EnvironmentObject private var store: DocStore
     @EnvironmentObject private var importer: ImportController
@@ -44,7 +46,6 @@ struct DocumentView: View {
     @State private var renameText = ""
     @State private var confirmDelete = false
     @State private var pageToDelete: UUID?
-    @State private var route: ToolRoute?
 
     private var doc: DocRecord? { store.doc(docID) }
 
@@ -92,7 +93,6 @@ struct DocumentView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar(doc) }
         .safeAreaInset(edge: .bottom) { bottomBar }
-        .navigationDestinationCompat(item: $route) { $0.destination }
         .sheet(isPresented: $showExport) { ExportSheet(docID: docID) }
         .sheet(isPresented: $showReorder) { ReorderSheet(docID: docID) }
         .alert("Rename document", isPresented: $showRename) {
@@ -129,11 +129,11 @@ struct DocumentView: View {
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
                 Section {
-                    Button { route = .text(docID) } label: { Label("Extract text", systemImage: "text.viewfinder") }
-                    Button { route = .sign(docID) } label: { Label("Sign and fill", systemImage: "signature") }
-                    Button { route = .numbers(docID) } label: { Label("Add page numbers", systemImage: "number") }
-                    Button { route = .watermark(docID) } label: { Label("Add watermark", systemImage: "drop") }
-                    Button { route = .protect(docID) } label: { Label("Protect with password", systemImage: "lock") }
+                    Button { openTool(.text(docID)) } label: { Label("Extract text", systemImage: "text.viewfinder") }
+                    Button { openTool(.sign(docID)) } label: { Label("Sign and fill", systemImage: "signature") }
+                    Button { openTool(.numbers(docID)) } label: { Label("Add page numbers", systemImage: "number") }
+                    Button { openTool(.watermark(docID)) } label: { Label("Add watermark", systemImage: "drop") }
+                    Button { openTool(.protect(docID)) } label: { Label("Protect with password", systemImage: "lock") }
                 }
                 Section {
                     Menu {

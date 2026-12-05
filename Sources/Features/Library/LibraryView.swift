@@ -99,7 +99,7 @@ struct LibraryView: View {
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search titles and text")
             .toolbar { toolbar }
             .safeAreaInset(edge: .bottom) { actionBar }
-            .navigationDestination(for: UUID.self) { DocumentView(docID: $0) }
+            .navigationDestination(for: UUID.self) { DocumentView(docID: $0, openTool: { path.append($0) }) }
             .navigationDestination(for: PageRoute.self) { PageEditorView(docID: $0.docID, startPage: $0.pageID) }
             .navigationDestination(for: ToolRoute.self) { $0.destination }
         }
@@ -148,6 +148,7 @@ struct LibraryView: View {
             ForEach(visible) { doc in
                 NavigationLink(value: doc.id) { DocCard(doc: doc) }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("docCard")
                     .contextMenu {
                         Button {
                             renameText = doc.title
