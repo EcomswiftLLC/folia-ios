@@ -19,7 +19,7 @@ SLIDES = [
     ("crop-light", ["Fine-tune the", "corners."], "Drag, rotate and choose a look for each page"),
     ("sign-light", ["Sign without", "printing."], "Place your signature, the date or text on any PDF"),
     ("text-light", ["Copy the words", "from any scan."], "Text is read on your device, nothing is uploaded"),
-    ("tools-light", ["Twelve PDF tools,", "all free."], "Merge, split, compress, protect and more"),
+    ("tools-light", ["Twelve PDF tools,", "in one app."], "Merge, split, compress, protect and more"),
     ("doc-light", ["Organise every", "page."], "Crop, rotate, reorder and rename in a tap"),
     ("export-light", ["Share a PDF", "or pictures."], "Searchable PDFs, page sizes and quality you choose"),
 ]
