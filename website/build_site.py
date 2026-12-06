@@ -115,7 +115,7 @@ FAQ = [
     ("Do I need an account?", "<p>No. There is no sign-in and no sign-up.</p>"),
     ("Why am I asked to watch an ad?", "<p>Before you export, the app offers one short video that you choose to watch. One watched ad covers your exports for 2 minutes. If you choose Not now, nothing is exported and you can try again any time. If no ad is available, for example when you are offline, the export goes ahead anyway.</p>"),
     ("Can it read the text on a scan?", "<p>Yes. Folia reads text on the device and can make the PDF searchable, so you can search and copy words inside it. You can also copy the text of a scan as plain text.</p>"),
-    ("Which devices does it run on?", "<p>iPhone and iPad with iOS 17 or iPadOS 17 or later. Scanning with the camera needs a device with a camera.</p>"),
+    ("Which devices does it run on?", "<p>iPhone and iPad with iOS 16 or iPadOS 16 or later. Scanning with the camera needs a device with a camera.</p>"),
     ("When can I download it?", "<p>Folia is not released yet. This page will link to the App Store listing once the app is live.</p>"),
     ("Who makes Folia?", "<p>Ecom Swift LLC, a company registered in Wyoming, United States. You can reach us on the <a href=\"support/\">support page</a>.</p>"),
 ]
