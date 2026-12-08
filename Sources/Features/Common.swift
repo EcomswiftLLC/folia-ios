@@ -299,18 +299,46 @@ final class ZoomScrollView: UIScrollView {
     }
 }
 
+// MARK: - Ad note
+
+/// Said next to every button that an ad can come before, whether or not one has loaded (see `RewardedGate`).
+struct AdNote: View {
+    static let saveOrShare = "Saving or sharing may ask you to watch a short ad first, when one is available."
+    static let saveShareOrPrint = "Saving, sharing or printing may ask you to watch a short ad first, when one is available."
+    static let copySaveOrShare = "Copying, saving or sharing may ask you to watch a short ad first, when one is available."
+    static let everyExport = "Saving, sharing, printing or copying all text may ask you to watch a short ad first, when one is available."
+
+    var text: String
+    var alignment: TextAlignment = .center
+
+    var body: some View {
+        Text(text)
+            .font(AP.Font.caption)
+            .foregroundStyle(AP.Palette.mist)
+            .multilineTextAlignment(alignment)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: alignment == .center ? .center : .leading)
+    }
+}
+
 // MARK: - Export: share, save to Files, save to Photos, print
 
 /// Every way out of Folia goes through here. Saving, sharing or printing asks the person to watch one short rewarded ad
-/// (see `RewardedGate`); with no ad ready it is simply free.
+/// (see `RewardedGate`); with no ad ready it is simply free. The note under the buttons says so.
 struct FoliaExportBar: View {
     let files: [ExportFile]
+    /// True where a "Copy all text" button sits above this bar, so one note covers it too.
+    var coversCopy: Bool = false
 
     @State private var status: Status = .idle
     @State private var shareURLs: [URL] = []
     @State private var showShare = false
     @State private var exportURLs: [URL] = []
     @State private var showExporter = false
+    /// Counts finished saves, shares and prints on this screen, for the review prompt.
+    @State private var successes = 0
+    @State private var shareCompleted = false
+    @State private var filesSaved = false
 
     private enum Status: Equatable {
         case idle, saving
@@ -363,7 +391,11 @@ struct FoliaExportBar: View {
 
     private var printButton: some View {
         Button {
-            gated { PrintHelper.print(files) }
+            gated {
+                PrintHelper.print(files) { completed in
+                    if completed { succeeded() }
+                }
+            }
         } label: {
             Label("Print", systemImage: "printer")
         }
@@ -392,6 +424,8 @@ struct FoliaExportBar: View {
                     if canPrint { printButton }
                 }
             }
+
+            AdNote(text: adNote)
 
             switch status {
             case .saved(let text): StatusLine(text: text, tone: .success)
@@ -425,19 +459,25 @@ struct FoliaExportBar: View {
             default: break
             }
         }
-        .sheet(isPresented: $showShare) {
+        .reviewPrompt(after: successes, shareSheetOnScreen: showShare || showExporter)
+        .sheet(isPresented: $showShare, onDismiss: shareClosed) {
             let urls = shareURLs
-            ShareSheet(urls: urls, onFinish: {
+            ShareSheet(urls: urls, onFinish: { completed in
+                shareFinished(completed)
                 // Give the receiving app a moment to finish reading the copy before it is removed.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 30) { ExportFile.removeTemporary(urls) }
             })
             .presentationDetents([.medium, .large])
             .ignoresSafeArea()
         }
-        .sheet(isPresented: $showExporter) {
+        .sheet(isPresented: $showExporter, onDismiss: exporterClosed) {
             let urls = exportURLs
             ExportPicker(urls: urls) { saved in
-                if saved { status = .saved("Saved to Files") }
+                if saved {
+                    status = .saved("Saved to Files")
+                    ReviewTracker.shared.recordExportSuccess()
+                    if showExporter { filesSaved = true } else { successes += 1 }
+                }
                 // The picker has already copied the files where the person chose, so these copies are done with.
                 ExportFile.removeTemporary(urls)
             }
@@ -446,6 +486,35 @@ struct FoliaExportBar: View {
     }
 
     private static let waitingText = "Getting the next ad ready"
+
+    private var adNote: String {
+        if coversCopy { return AdNote.copySaveOrShare }
+        return canPrint ? AdNote.saveShareOrPrint : AdNote.saveOrShare
+    }
+
+    private func succeeded() {
+        ReviewTracker.shared.recordExportSuccess()
+        successes += 1
+    }
+
+    /// A cancelled share does not count. The prompt waits until the sheet has closed.
+    private func shareFinished(_ completed: Bool) {
+        guard completed else { return }
+        ReviewTracker.shared.recordExportSuccess()
+        if showShare { shareCompleted = true } else { successes += 1 }
+    }
+
+    private func shareClosed() {
+        guard shareCompleted else { return }
+        shareCompleted = false
+        successes += 1
+    }
+
+    private func exporterClosed() {
+        guard filesSaved else { return }
+        filesSaved = false
+        successes += 1
+    }
 
     private func urls() -> [URL]? {
         let result = files.compactMap { $0.temporaryURL() }
@@ -475,6 +544,7 @@ struct FoliaExportBar: View {
             try await LibrarySaver.save(items)
             APHaptics.success()
             status = .saved(items.count == 1 ? "Saved to Photos" : "Saved \(items.count) pictures to Photos")
+            succeeded()
         } catch LibrarySaver.SaveError.denied {
             status = .failed("Allow Photos access in Settings to save. You can still share.")
         } catch {
@@ -508,7 +578,7 @@ struct ExportPicker: UIViewControllerRepresentable {
 
 enum PrintHelper {
     @MainActor
-    static func print(_ files: [ExportFile]) {
+    static func print(_ files: [ExportFile], onFinish: @escaping (Bool) -> Void) {
         guard !files.isEmpty else { return }
         let controller = UIPrintInteractionController.shared
         let info = UIPrintInfo(dictionary: nil)
@@ -525,9 +595,9 @@ enum PrintHelper {
         if UIDevice.current.userInterfaceIdiom == .pad,
            let window = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).flatMap(\.windows).first(where: \.isKeyWindow) {
             let rect = CGRect(x: window.bounds.midX, y: window.bounds.midY, width: 1, height: 1)
-            controller.present(from: rect, in: window, animated: true, completionHandler: nil)
+            controller.present(from: rect, in: window, animated: true) { _, completed, _ in onFinish(completed) }
         } else {
-            controller.present(animated: true, completionHandler: nil)
+            controller.present(animated: true) { _, completed, _ in onFinish(completed) }
         }
     }
 }

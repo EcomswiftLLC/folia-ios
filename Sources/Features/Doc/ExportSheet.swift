@@ -195,6 +195,8 @@ struct TextResultView: View {
     @State private var copied = false
     /// A short note under the copy button: the ad was declined, closed early or is being loaded.
     @State private var copyNote: String?
+    /// Counts finished copies, for the review prompt.
+    @State private var copies = 0
 
     private var doc: DocRecord? { store.doc(docID) }
 
@@ -207,6 +209,8 @@ struct TextResultView: View {
             copied = true
             copyNote = nil
             APHaptics.success()
+            ReviewTracker.shared.recordExportSuccess()
+            copies += 1
         }, onCancel: { reason in
             copyNote = reason.message
             FoliaAnnounce.post(reason.message)
@@ -251,7 +255,7 @@ struct TextResultView: View {
                             .buttonStyle(.apSecondaryWide)
                         if let copyNote { StatusLine(text: copyNote, tone: .neutral) }
                         if let file = ExportBuilder.text(doc: doc) {
-                            FoliaExportBar(files: [file])
+                            FoliaExportBar(files: [file], coversCopy: true)
                         }
                     }
                 }
@@ -262,6 +266,7 @@ struct TextResultView: View {
         }
         .apScreen()
         .navigationBarTitleDisplayMode(.inline)
+        .reviewPrompt(after: copies)
         .task {
             await store.recognizeText(docID: docID)
             working = false

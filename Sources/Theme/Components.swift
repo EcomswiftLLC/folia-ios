@@ -3,7 +3,7 @@ import UIKit
 
 // MARK: - Buttons
 
-enum APButtonKind { case primary, secondary, quiet }
+enum APButtonKind { case primary, secondary }
 
 struct APButtonStyle: ButtonStyle {
     var kind: APButtonKind = .primary
@@ -32,7 +32,6 @@ struct APButtonStyle: ButtonStyle {
         switch kind {
         case .primary: return AP.Palette.onBrass
         case .secondary: return AP.Palette.paper
-        case .quiet: return AP.Palette.brass
         }
     }
 
@@ -46,8 +45,6 @@ struct APButtonStyle: ButtonStyle {
             )
         case .secondary:
             if pressed { AP.Palette.graphite } else { Color.clear }
-        case .quiet:
-            Color.clear
         }
     }
 }
@@ -55,9 +52,7 @@ struct APButtonStyle: ButtonStyle {
 extension ButtonStyle where Self == APButtonStyle {
     static var apPrimary: APButtonStyle { APButtonStyle(kind: .primary) }
     static var apPrimaryWide: APButtonStyle { APButtonStyle(kind: .primary, fullWidth: true) }
-    static var apSecondary: APButtonStyle { APButtonStyle(kind: .secondary) }
     static var apSecondaryWide: APButtonStyle { APButtonStyle(kind: .secondary, fullWidth: true) }
-    static var apQuiet: APButtonStyle { APButtonStyle(kind: .quiet) }
 }
 
 // MARK: - Structure
@@ -103,23 +98,11 @@ struct APChip: View {
     }
 }
 
-/// A group of chips that scrolls sideways.
-struct APChipRow<Content: View>: View {
-    @ViewBuilder var content: () -> Content
-    var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: AP.Space.s) { content() }
-                .padding(.horizontal, AP.Space.m)
-        }
-    }
-}
-
 // MARK: - Haptics
 
 enum APHaptics {
     static func tap() { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
     static func success() { UINotificationFeedbackGenerator().notificationOccurred(.success) }
-    static func warning() { UINotificationFeedbackGenerator().notificationOccurred(.warning) }
 }
 
 // MARK: - Folia mark

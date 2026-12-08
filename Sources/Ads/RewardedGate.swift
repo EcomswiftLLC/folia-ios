@@ -72,6 +72,8 @@ final class RewardedGate: NSObject, FullScreenContentDelegate {
 
     private var earned = false
     private var proceed: (() -> Void)?
+    /// True while a rewarded ad covers the screen. Only the review prompt rule reads it.
+    private(set) var isAdOnScreen = false
     private var cancelled: ((RewardedCancelReason) -> Void)?
     /// A request that is waiting for the replacement ad after an ad was closed early.
     private var waitTask: Task<Void, Never>?
@@ -156,7 +158,7 @@ final class RewardedGate: NSObject, FullScreenContentDelegate {
         }
         let alert = UIAlertController(
             title: "Watch a short ad to export",
-            message: "Folia is free because of ads. Saving, sharing or printing asks you to watch one short ad.",
+            message: "Folia is free because of ads. Saving, sharing, printing or copying all text asks you to watch one short ad.",
             preferredStyle: .alert
         )
         alert.addAction(UIAlertAction(title: "Not now", style: .cancel) { _ in
@@ -177,6 +179,7 @@ final class RewardedGate: NSObject, FullScreenContentDelegate {
         earned = false
         proceed = action
         cancelled = onCancel
+        isAdOnScreen = true
         ad.present(from: presenter) { [weak self] in
             self?.earned = true
         }
@@ -185,6 +188,8 @@ final class RewardedGate: NSObject, FullScreenContentDelegate {
     // MARK: FullScreenContentDelegate
 
     func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) {
+        isAdOnScreen = false
+        ReviewTracker.shared.recordAdDismissed()
         let action = proceed
         let cancel = cancelled
         proceed = nil
@@ -204,6 +209,7 @@ final class RewardedGate: NSObject, FullScreenContentDelegate {
     func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) {
         AdsLog.logger.info("Rewarded ad failed to present: \(error.localizedDescription, privacy: .public)")
         // The ad is what failed, not the person: let the export through.
+        isAdOnScreen = false
         let action = proceed
         proceed = nil
         cancelled = nil

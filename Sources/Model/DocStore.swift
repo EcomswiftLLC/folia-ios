@@ -150,17 +150,6 @@ enum ScanImporter {
         return Source(data: data, quad: quad)
     }
 
-    /// Prepares pictures one at a time, so only one full-size picture is being worked on at once. Call off the main thread.
-    static func makeSources(_ images: [CGImage], detect: Bool) -> [Source] {
-        var sources: [Source] = []
-        for image in images {
-            autoreleasepool {
-                if let source = makeSource(image, detect: detect) { sources.append(source) }
-            }
-        }
-        return sources
-    }
-
     /// Decodes a picture file and prepares it. Call off the main thread.
     static func makeSource(data: Data, detect: Bool) -> Source? {
         var source: Source?
@@ -242,14 +231,16 @@ final class DocStore: ObservableObject {
 
     // MARK: Adding
 
-    /// Stores captures as new pages, either in a new document or appended to `docID`. Returns the document id.
-    /// Use `insertReporting` to learn how many pages could not be written.
+    #if DEBUG
+    /// Short form of `insertReporting` for the unit tests and the CI screenshot screens.
     @discardableResult
     func insert(_ sources: [ScanImporter.Source], title: String? = nil, into docID: UUID? = nil, filter: ScanFilter = FoliaPrefs.defaultFilter) -> UUID? {
         insertReporting(sources, title: title, into: docID, filter: filter).docID
     }
+    #endif
 
-    /// Same as `insert`, but also reports how many pages were stored and how many could not be written to disk.
+    /// Stores captures as new pages, in a new document or appended to `docID`, and reports how many were stored and how many
+    /// could not be written to disk.
     func insertReporting(_ sources: [ScanImporter.Source], title: String? = nil, into docID: UUID? = nil, filter: ScanFilter = FoliaPrefs.defaultFilter) -> InsertResult {
         var result = InsertResult()
         guard !sources.isEmpty else { return result }
@@ -283,13 +274,8 @@ final class DocStore: ObservableObject {
         return result
     }
 
-    /// Stores captures that are already prepared (scaled and JPEG encoded) and starts reading their text.
-    @discardableResult
-    func importSources(_ sources: [ScanImporter.Source], into docID: UUID? = nil, title: String? = nil) -> UUID? {
-        importSourcesReporting(sources, into: docID, title: title).docID
-    }
-
-    /// Same as `importSources`, but also reports how many pages could not be stored.
+    /// Stores captures that are already prepared (scaled and JPEG encoded), starts reading their text, and reports how many
+    /// pages could not be stored.
     func importSourcesReporting(_ sources: [ScanImporter.Source], into docID: UUID? = nil, title: String? = nil) -> InsertResult {
         let result = insertReporting(sources, title: title, into: docID)
         if let id = result.docID { Task { await self.recognizeText(docID: id) } }
@@ -436,38 +422,15 @@ final class DocStore: ObservableObject {
         return copy.id
     }
 
-    /// Joins several documents into a new one. The originals stay.
-    @discardableResult
-    func combine(_ ids: [UUID], title: String) -> UUID? {
-        var merged = DocRecord(title: title)
-        merged.autoTitle = false
-        for id in ids {
-            guard let source = doc(id) else { continue }
-            for page in source.pages {
-                var newPage = page
-                newPage.id = UUID()
-                newPage.version = 0
-                do {
-                    try FileManager.default.copyItem(at: storage.sourceURL(page.id), to: storage.sourceURL(newPage.id))
-                    merged.pages.append(newPage)
-                } catch { continue }
-            }
-        }
-        guard !merged.pages.isEmpty else { return nil }
-        docs.insert(merged, at: 0)
-        save()
-        return merged.id
-    }
-
     // MARK: Text recognition
 
     /// Reads the text of every page that has none yet. Safe to call again: finished pages are skipped.
-    func recognizeText(docID: UUID, force: Bool = false) async {
+    func recognizeText(docID: UUID) async {
         guard let record = doc(docID) else { return }
         let storage = self.storage
-        for page in record.pages where force || page.ocr == nil {
+        for page in record.pages where page.ocr == nil {
             // Another pass may have read this page while an earlier one was busy: do not read it twice.
-            if !force, let latest = self.page(docID, page.id), latest.ocr != nil { continue }
+            if let latest = self.page(docID, page.id), latest.ocr != nil { continue }
             let snapshot = page
             let lines: [OCRLine] = await Task.detached(priority: .utility) {
                 guard let image = storage.render(snapshot, maxSide: 2000) else { return [] }

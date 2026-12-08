@@ -9,6 +9,7 @@ struct FoliaApp: App {
 
     init() {
         APAppearance.configure()
+        ReviewTracker.shared.recordSessionStart()
         // Shared copies are only needed while a share sheet is open.
         ExportFile.cleanTemporary()
     }

@@ -143,10 +143,6 @@ enum PDFBuilder {
 // MARK: - Working with existing PDFs
 
 enum PDFOps {
-    static func open(_ data: Data) -> PDFDocument? { PDFDocument(data: data) }
-
-    static func open(url: URL) -> PDFDocument? { PDFDocument(url: url) }
-
     static func copyOfPage(_ doc: PDFDocument, _ index: Int) -> PDFPage? {
         guard index >= 0, index < doc.pageCount, let page = doc.page(at: index) else { return nil }
         return page.copy() as? PDFPage

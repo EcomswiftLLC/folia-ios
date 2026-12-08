@@ -305,22 +305,19 @@ final class FoliaTests: XCTestCase {
     }
 
     @MainActor
-    func testStoreAppendDuplicateCombineAndRename() throws {
+    func testStoreAppendDuplicateAndRename() throws {
         let store = DocStore(storage: tempStorage())
         let source = try XCTUnwrap(ScanImporter.makeSource(makeImage(width: 300, height: 400), detect: false))
         let first = try XCTUnwrap(store.insert([source], title: "One"))
-        let second = try XCTUnwrap(store.insert([source, source], title: "Two"))
         XCTAssertEqual(store.insert([source], into: first), first)
         XCTAssertEqual(store.doc(first)?.pages.count, 2)
         let copy = try XCTUnwrap(store.duplicate(first))
         XCTAssertEqual(store.doc(copy)?.title, "One copy")
         XCTAssertNotEqual(store.doc(copy)?.pages.first?.id, store.doc(first)?.pages.first?.id)
-        let merged = try XCTUnwrap(store.combine([first, second], title: "Both"))
-        XCTAssertEqual(store.doc(merged)?.pages.count, 4)
-        store.rename(merged, to: "  Final  ")
-        XCTAssertEqual(store.doc(merged)?.title, "Final")
-        store.rename(merged, to: "   ")
-        XCTAssertEqual(store.doc(merged)?.title, "Final", "an empty name is ignored")
+        store.rename(first, to: "  Final  ")
+        XCTAssertEqual(store.doc(first)?.title, "Final")
+        store.rename(first, to: "   ")
+        XCTAssertEqual(store.doc(first)?.title, "Final", "an empty name is ignored")
         store.deleteDoc(copy)
         XCTAssertNil(store.doc(copy))
     }

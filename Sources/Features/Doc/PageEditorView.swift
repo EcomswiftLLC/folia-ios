@@ -71,7 +71,8 @@ struct PageEditorView: View {
             }
             HStack(spacing: 0) {
                 action("Crop", "crop") { showCrop = true }
-                action("Rotate", "rotate.right") { store.rotate(docID, page.id, by: 1) }
+                action("Rotate left", "rotate.left") { store.rotate(docID, page.id, by: -1) }
+                action("Rotate right", "rotate.right") { store.rotate(docID, page.id, by: 1) }
                 if pages.count > 1 {
                     action("All pages", "square.on.square") { store.setFilterForAll(docID, page.filter) }
                 }
@@ -89,7 +90,11 @@ struct PageEditorView: View {
         Button(action: perform) {
             VStack(spacing: 4) {
                 Image(systemName: symbol).font(.system(size: 20, weight: .regular))
-                Text(title).font(AP.Font.caption)
+                Text(title)
+                    .font(AP.Font.caption)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
             }
             .foregroundStyle(destructive ? AP.Palette.danger : AP.Palette.paper)
             .frame(maxWidth: .infinity, minHeight: 52)

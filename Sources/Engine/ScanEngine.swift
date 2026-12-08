@@ -260,9 +260,9 @@ struct OCRLine: Codable, Equatable {
 
 enum OCREngine {
     /// Reads text on the device with Apple's Vision framework. Nothing is uploaded.
-    static func recognize(_ image: CGImage, accurate: Bool = true) -> [OCRLine] {
+    static func recognize(_ image: CGImage) -> [OCRLine] {
         let request = VNRecognizeTextRequest()
-        request.recognitionLevel = accurate ? .accurate : .fast
+        request.recognitionLevel = .accurate
         request.usesLanguageCorrection = true
         request.automaticallyDetectsLanguage = true
         let handler = VNImageRequestHandler(cgImage: image, options: [:])

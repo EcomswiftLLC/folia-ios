@@ -43,9 +43,6 @@ enum AP {
     }
 
     enum Font {
-        static func display(_ size: CGFloat = 38) -> SwiftUI.Font {
-            .system(size: size, weight: .regular, design: .serif)
-        }
         static func title(_ size: CGFloat = 24) -> SwiftUI.Font {
             .system(size: size, weight: .medium, design: .serif)
         }
