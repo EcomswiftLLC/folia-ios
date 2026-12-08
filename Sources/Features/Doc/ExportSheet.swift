@@ -249,13 +249,16 @@ struct TextResultView: View {
                         }
                     }
                     VStack(spacing: AP.Space.s) {
+                        // Above the buttons: a long text pushes the lower ones off screen, and the note must be
+                        // seen before "Copy all text" is tapped.
+                        AdNote(text: AdNote.copySaveOrShare)
                         Button {
                             requestCopy(doc)
                         } label: { Label(copied ? "Copied" : "Copy all text", systemImage: copied ? "checkmark" : "doc.on.doc") }
                             .buttonStyle(.apSecondaryWide)
                         if let copyNote { StatusLine(text: copyNote, tone: .neutral) }
                         if let file = ExportBuilder.text(doc: doc) {
-                            FoliaExportBar(files: [file], coversCopy: true)
+                            FoliaExportBar(files: [file], showsNote: false)
                         }
                     }
                 }

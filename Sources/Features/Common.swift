@@ -327,8 +327,8 @@ struct AdNote: View {
 /// (see `RewardedGate`); with no ad ready it is simply free. The note under the buttons says so.
 struct FoliaExportBar: View {
     let files: [ExportFile]
-    /// True where a "Copy all text" button sits above this bar, so one note covers it too.
-    var coversCopy: Bool = false
+    /// False where the screen already says it above these buttons (the text screen, above "Copy all text").
+    var showsNote: Bool = true
 
     @State private var status: Status = .idle
     @State private var shareURLs: [URL] = []
@@ -425,7 +425,7 @@ struct FoliaExportBar: View {
                 }
             }
 
-            AdNote(text: adNote)
+            if showsNote { AdNote(text: canPrint ? AdNote.saveShareOrPrint : AdNote.saveOrShare) }
 
             switch status {
             case .saved(let text): StatusLine(text: text, tone: .success)
@@ -486,11 +486,6 @@ struct FoliaExportBar: View {
     }
 
     private static let waitingText = "Getting the next ad ready"
-
-    private var adNote: String {
-        if coversCopy { return AdNote.copySaveOrShare }
-        return canPrint ? AdNote.saveShareOrPrint : AdNote.saveOrShare
-    }
 
     private func succeeded() {
         ReviewTracker.shared.recordExportSuccess()
