@@ -18,7 +18,7 @@ struct SettingsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: AP.Space.l) {
-                    ToolHeader(title: "Settings", subtitle: "Folia is free. Your documents never leave your device.")
+                    ToolHeader(title: "Settings", subtitle: "Your documents never leave your device.")
 
                     VStack(alignment: .leading, spacing: AP.Space.s) {
                         APSectionTitle(text: "Scanning")
