@@ -86,7 +86,7 @@ struct LibraryView: View {
                         grid
                         // Only under real content, never on the empty or "No matches" screens, and kept clear of
                         // the Scan bar below.
-                        CKInlineBanner()
+                        InlineBanner()
                             .padding(.top, AP.Space.s)
                             .padding(.bottom, AP.Space.l)
                     }

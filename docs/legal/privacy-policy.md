@@ -7,7 +7,7 @@
 **App:** PDF Scanner & Editor: Folia ("Folia")
 **Company:** Ecom Swift LLC, 30 N Gould St #37906, Sheridan, WY 82801, United States
 **Contact:** support@ecomswiftllc.com
-**Last updated:** November 18, 2026
+**Last updated:** December 9, 2026
 
 This policy explains what Folia does with information. The short version: your documents are scanned, read and edited on your device and are never uploaded, and the only outside party that receives any data is the advertising service that pays for the app.
 
@@ -45,7 +45,7 @@ This policy explains what Folia does with information. The short version: your d
 
 ## 4. Advertising (Google AdMob)
 
-Folia is free and supported by ads shown through Google AdMob, a service of Google LLC. The app shows a banner ad on the Documents screen and, before you save, share or print a finished document, offers one rewarded video ad that you choose to watch. There are no other ads.
+Folia is free and supported by ads shown through Google AdMob, a service of Google LLC. The only ad in the app is a banner below the document list on the Documents screen. There are no other ads, and saving, sharing, printing or copying a document never involves an ad.
 
 To show and measure ads, the Google Mobile Ads SDK in the app may collect and use, according to Google:
 
@@ -63,12 +63,12 @@ Some US state privacy laws treat advertising of this kind as "sharing" or "targe
 - **Consent form (EEA, UK and other regions where required).** When you first open the app, a consent form from Google's User Messaging Platform may appear. You can accept, decline or manage your choices. You can reopen it later in Settings, in the Ad privacy choices row, where one is required.
 - **Tracking prompt.** After the consent step, iOS may ask whether Folia may track you across apps and websites owned by other companies (App Tracking Transparency). If you tap "Ask App Not to Track", the advertising identifier is not shared, and ads you see will be less personalised. The app works the same either way. Folia does not track you itself: the advertising identifier is used only by Google's SDK, and only if you allow it.
 - **iOS settings.** You can change the tracking choice at any time in Settings > Privacy & Security > Tracking, and reset your advertising identifier in the same area.
-- **Ads cannot be switched off inside the app**, because ads are how Folia is paid for. If you decline a consent form that applies in your region, ads may not load for you. In that case no banner appears, and when you save, share or print a document the export goes ahead without an ad.
+- **Ads cannot be switched off inside the app**, because ads are how Folia is paid for. If you decline a consent form that applies in your region, ads may not load for you. In that case no banner appears. Everything else in the app works the same.
 - **Report an ad.** If you see an ad that is offensive, misleading or inappropriate, write to support@ecomswiftllc.com. Tell us roughly when and where in the app you saw it and what it showed. A screenshot helps. We review reports and block ad categories or advertisers through Google AdMob where we can.
 
-## 6. Rewarded video and exports
+## 6. Saving, sharing and printing
 
-A rewarded video is shown only if you choose to watch it ("Watch a short ad to export"). One watched ad covers your exports for 2 minutes. If you choose Not now, nothing is exported and you can try again at any time. If no ad is available (for example when you are offline, when no ad can be shown, or when your consent choice does not allow ads), the export goes ahead without one. The app remembers that an ad was watched only on your device, for those 2 minutes. This record contains no personal information and is not sent anywhere.
+Sharing, saving to Files or Photos, printing and copying all text run as soon as you tap the button. No ad is shown before or after them, and the app keeps no record of them other than a count on your device that decides when Apple's rating prompt may be requested. This count contains no personal information and is not sent anywhere.
 
 ## 7. Deleting your data
 

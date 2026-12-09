@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(os.environ.get("FOLIA_SITE_OUT") or ROOT / "website" / "folia")
 LEGAL = ROOT / "docs" / "legal"
 BASE = "https://ecomswiftllc.github.io/folia/"
-UPDATED = "2026-11-18"
+UPDATED = "2026-12-09"
 SITE_NAME = "PDF Scanner & Editor: Folia"
 
 
@@ -110,10 +110,10 @@ def footer(root):
 
 
 FAQ = [
-    ("Is Folia really free?", "<p>Yes. There is no subscription, no in-app purchase and no paid version. Ads from Google AdMob pay for the app: a banner on the Documents screen, and one rewarded video that you choose to watch before you save, share or print a finished document.</p>"),
+    ("Is Folia really free?", "<p>Yes. There is no subscription, no in-app purchase and no paid version. A Google AdMob banner below the document list on the Documents screen pays for the app. It is the only ad.</p>"),
     ("Are my documents uploaded anywhere?", "<p>No. Scanning, text recognition, PDF tools and signing all run on your device. We never receive your documents.</p>"),
     ("Do I need an account?", "<p>No. There is no sign-in and no sign-up.</p>"),
-    ("Why am I asked to watch an ad?", "<p>Before you export, the app offers one short video that you choose to watch. One watched ad covers your exports for 2 minutes. If you choose Not now, nothing is exported and you can try again any time. If no ad is available, for example when you are offline, the export goes ahead anyway.</p>"),
+    ("Do I see an ad when I save or share?", "<p>No. Sharing, saving to Files or Photos, printing and copying text happen as soon as you tap the button. The only ad in the app is a banner below the document list on the Documents screen.</p>"),
     ("Can it read the text on a scan?", "<p>Yes. Folia reads text on the device and can make the PDF searchable, so you can search and copy words inside it. You can also copy the text of a scan as plain text.</p>"),
     ("Which devices does it run on?", "<p>iPhone and iPad with iOS 16 or iPadOS 16 or later. Scanning with the camera needs a device with a camera.</p>"),
     ("When can I download it?", "<p>Folia is not released yet. This page will link to the App Store listing once the app is live.</p>"),
@@ -162,7 +162,7 @@ def build_support():
         ("How do I make a PDF from photos I already have?", "<p>In Documents, tap the plus button and choose Choose from Photos. Folia looks for the page in each photo and straightens it. You can also choose Import from Files to add PDFs or picture files.</p>"),
         ("How do I sign a PDF?", "<ol><li>Open Tools and choose Sign and fill, or open a document and use the menu, then Sign and fill.</li><li>Choose a PDF or one of your scans.</li><li>Tap Signature and draw yours with your finger. It is saved on your device for next time.</li><li>Drag the signature into place, resize it with the slider, then tap Save signed PDF.</li></ol>"),
         ("How do I copy the text from a scan?", "<p>Open the document, tap the more button and choose Extract text. Folia reads the pages on your device. Copy the text or share it as a text file. When you export a PDF, leave Searchable text on to be able to search inside it.</p>"),
-        ("Why am I asked to watch an ad?", "<p>Folia is free, and ads pay for it. Before you save, share or print, the app offers one short video that you choose to watch. One watched ad covers your exports for 2 minutes. If you choose Not now, nothing is exported and you can try again any time. If no ad is available, for example when you are offline or your ad privacy choice does not allow ads, the export goes ahead without one. Scanning and editing never need an ad.</p>"),
+        ("Where are the ads?", "<p>Folia is free, and banner ads pay for it. The only ad is a banner below the document list on the Documents screen. Scanning, editing, saving, sharing, printing and copying never show an ad.</p>"),
         ("I forgot the password of a PDF I locked", "<p>Folia cannot recover it. The password is not stored anywhere, which is what keeps the file safe. If you still have an unlocked copy, protect it again with a new password.</p>"),
         ("My scan looks too dark or too light", "<p>Open the page and try another look: Auto suits most pages, Black and white suits text, Magic colour suits colour documents. Rotate and crop with the buttons under the page.</p>"),
         ("I deleted the app and my documents are gone", "<p>Folia keeps documents only on your device, so they are removed with the app and we cannot recover them. Export important documents to Files or share them before you delete the app.</p>"),

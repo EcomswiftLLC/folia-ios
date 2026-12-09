@@ -37,31 +37,20 @@ final class FoliaTests: XCTestCase {
         return PDFDocument(data: PDFBuilder.makePDF(inputs, pageSize: .a4))!
     }
 
-    // MARK: ads gate
+    // MARK: export has no ad step
 
-    func testRewardedPolicyOffersOnlyWithAdAndOutsideGrace() {
-        var policy = RewardedPolicy()
-        let now = Date()
-        XCTAssertFalse(policy.shouldOffer(adReady: false, now: now))
-        XCTAssertTrue(policy.shouldOffer(adReady: true, now: now))
-        policy.didEarnReward(now: now)
-        XCTAssertFalse(policy.shouldOffer(adReady: true, now: now.addingTimeInterval(60)))
-        XCTAssertTrue(policy.shouldOffer(adReady: true, now: now.addingTimeInterval(300)))
-    }
+    /// Exporting has no ad step: a built PDF is ready to share at once, the only ad unit in the app is the banner,
+    /// and no rewarded ad code is in the app.
+    func testExportCompletesWithNoAdStep() throws {
+        let data = PDFBuilder.makePDF([PDFPageInput(image: makeImage(width: 600, height: 800, text: "Page 1"))], pageSize: .a4)
+        let file = ExportFile(data: data, filename: "no-ad-step.pdf", kind: .pdf)
+        let url = try XCTUnwrap(file.temporaryURL())
+        XCTAssertEqual(try Data(contentsOf: url), data)
+        ExportFile.cleanTemporary()
 
-    func testRewardedPolicyWaitsForReloadOnlyAfterAnAdWasClosedEarly() {
-        var policy = RewardedPolicy()
-        let now = Date()
-        XCTAssertFalse(policy.shouldWaitForReload(adReady: false, reloading: true, now: now), "nothing was closed early yet")
-        policy.didCloseEarly(now: now)
-        XCTAssertTrue(policy.shouldWaitForReload(adReady: false, reloading: true, now: now.addingTimeInterval(3)))
-        XCTAssertFalse(policy.shouldWaitForReload(adReady: true, reloading: true, now: now.addingTimeInterval(3)), "an ad is ready: offer it")
-        XCTAssertFalse(policy.shouldWaitForReload(adReady: false, reloading: false, now: now.addingTimeInterval(3)), "no reload in flight: the export runs")
-        XCTAssertFalse(policy.shouldWaitForReload(adReady: false, reloading: true, now: now.addingTimeInterval(RewardedPolicy.earlyCloseWindow + 1)), "long after: the export runs")
-        policy.didEarnReward(now: now.addingTimeInterval(10))
-        XCTAssertFalse(policy.shouldWaitForReload(adReady: false, reloading: true, now: now.addingTimeInterval(11)), "a watched ad ends the wait")
-        XCTAssertEqual(RewardedCancelReason.closedEarly.message, "Watch the whole ad to export.")
-        XCTAssertEqual(RewardedPolicy.reloadWait, 6)
+        XCTAssertNotNil(Bundle.main.object(forInfoDictionaryKey: AdsConfiguration.bannerKey))
+        XCTAssertNil(Bundle.main.object(forInfoDictionaryKey: "APRewardedAdUnitID"))
+        XCTAssertNil(NSClassFromString("Folia.RewardedGate"))
     }
 
     // MARK: scan engine

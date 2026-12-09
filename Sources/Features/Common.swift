@@ -299,36 +299,11 @@ final class ZoomScrollView: UIScrollView {
     }
 }
 
-// MARK: - Ad note
-
-/// Said next to every button that an ad can come before, whether or not one has loaded (see `RewardedGate`).
-struct AdNote: View {
-    static let saveOrShare = "Saving or sharing may ask you to watch a short ad first, when one is available."
-    static let saveShareOrPrint = "Saving, sharing or printing may ask you to watch a short ad first, when one is available."
-    static let copySaveOrShare = "Copying, saving or sharing may ask you to watch a short ad first, when one is available."
-    static let everyExport = "Saving, sharing, printing or copying all text may ask you to watch a short ad first, when one is available."
-
-    var text: String
-    var alignment: TextAlignment = .center
-
-    var body: some View {
-        Text(text)
-            .font(AP.Font.caption)
-            .foregroundStyle(AP.Palette.mist)
-            .multilineTextAlignment(alignment)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: alignment == .center ? .center : .leading)
-    }
-}
-
 // MARK: - Export: share, save to Files, save to Photos, print
 
-/// Every way out of Folia goes through here. Saving, sharing or printing asks the person to watch one short rewarded ad
-/// (see `RewardedGate`); with no ad ready it is simply free. The note under the buttons says so.
+/// Every way out of Folia goes through here. Share, Files, Photos and Print run as soon as they are tapped.
 struct FoliaExportBar: View {
     let files: [ExportFile]
-    /// False where the screen already says it above these buttons (the text screen, above "Copy all text").
-    var showsNote: Bool = true
 
     @State private var status: Status = .idle
     @State private var shareURLs: [URL] = []
@@ -342,26 +317,8 @@ struct FoliaExportBar: View {
 
     private enum Status: Equatable {
         case idle, saving
-        /// Waiting a few seconds for the next ad after one was closed early.
-        case waitingForAd
         case saved(String)
         case failed(String)
-        case cancelled(RewardedCancelReason)
-    }
-
-    private var isCancelled: Bool {
-        if case .cancelled = status { return true }
-        return false
-    }
-
-    /// Asks the rewarded gate first. "Not now" or closing the ad early shows a short note instead of exporting.
-    private func gated(_ action: @escaping () -> Void) {
-        if isCancelled { status = .idle }
-        RewardedGate.shared.requestExport(action, onCancel: { reason in
-            withAnimation(.easeOut(duration: 0.2)) { status = .cancelled(reason) }
-        }, onWaiting: { waiting in
-            status = waiting ? .waitingForAd : .idle
-        })
     }
 
     private var allImages: Bool { !files.isEmpty && files.allSatisfy { $0.isImage } }
@@ -369,7 +326,7 @@ struct FoliaExportBar: View {
 
     private var filesButton: some View {
         Button {
-            gated { saveToFiles() }
+            saveToFiles()
         } label: {
             Label("Files", systemImage: "folder")
         }
@@ -378,7 +335,7 @@ struct FoliaExportBar: View {
 
     private var photosButton: some View {
         Button {
-            gated { Task { await saveToPhotos() } }
+            Task { await saveToPhotos() }
         } label: {
             HStack(spacing: 6) {
                 if status == .saving { ProgressView() }
@@ -391,10 +348,8 @@ struct FoliaExportBar: View {
 
     private var printButton: some View {
         Button {
-            gated {
-                PrintHelper.print(files) { completed in
-                    if completed { succeeded() }
-                }
+            PrintHelper.print(files) { completed in
+                if completed { succeeded() }
             }
         } label: {
             Label("Print", systemImage: "printer")
@@ -405,7 +360,7 @@ struct FoliaExportBar: View {
     var body: some View {
         VStack(spacing: AP.Space.s) {
             Button {
-                gated { share() }
+                share()
             } label: {
                 Label("Share", systemImage: "square.and.arrow.up")
             }
@@ -425,28 +380,13 @@ struct FoliaExportBar: View {
                 }
             }
 
-            if showsNote { AdNote(text: canPrint ? AdNote.saveShareOrPrint : AdNote.saveOrShare) }
-
             switch status {
             case .saved(let text): StatusLine(text: text, tone: .success)
             case .failed(let text): StatusLine(text: text, tone: .failure)
-            case .cancelled(let reason):
-                StatusLine(text: reason.message, tone: .neutral)
-                    .transition(.opacity)
-            case .waitingForAd:
-                StatusLine(text: Self.waitingText, tone: .neutral)
             default: EmptyView()
             }
         }
-        .disabled(files.isEmpty || status == .waitingForAd)
-        .task(id: status) {
-            // The cancelled note is a hint, not a state: it fades away after a few seconds.
-            guard isCancelled else { return }
-            try? await Task.sleep(nanoseconds: 4_000_000_000)
-            if !Task.isCancelled, isCancelled {
-                withAnimation(.easeOut(duration: 0.3)) { status = .idle }
-            }
-        }
+        .disabled(files.isEmpty)
         // A result from the previous file must not stay on screen once the file is a different one.
         .onChangeCompat(of: files.map(\.id)) { _, _ in
             if status != .saving { status = .idle }
@@ -454,8 +394,6 @@ struct FoliaExportBar: View {
         .onChangeCompat(of: status) { _, new in
             switch new {
             case .saved(let text), .failed(let text): FoliaAnnounce.post(text)
-            case .cancelled(let reason): FoliaAnnounce.post(reason.message)
-            case .waitingForAd: FoliaAnnounce.post(Self.waitingText)
             default: break
             }
         }
@@ -484,8 +422,6 @@ struct FoliaExportBar: View {
             .ignoresSafeArea()
         }
     }
-
-    private static let waitingText = "Getting the next ad ready"
 
     private func succeeded() {
         ReviewTracker.shared.recordExportSuccess()

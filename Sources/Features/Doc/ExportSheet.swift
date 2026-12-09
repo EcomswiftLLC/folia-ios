@@ -193,30 +193,18 @@ struct TextResultView: View {
     @EnvironmentObject private var store: DocStore
     @State private var working = true
     @State private var copied = false
-    /// A short note under the copy button: the ad was declined, closed early or is being loaded.
-    @State private var copyNote: String?
     /// Counts finished copies, for the review prompt.
     @State private var copies = 0
 
     private var doc: DocRecord? { store.doc(docID) }
 
-    /// Copying all the text is an export like saving or sharing it, so it goes through the same rewarded gate
-    /// (and runs straight away when no ad is available).
-    private func requestCopy(_ doc: DocRecord) {
-        copyNote = nil
-        RewardedGate.shared.requestExport({
-            UIPasteboard.general.string = ExportBuilder.text(doc: doc).flatMap { String(data: $0.data, encoding: .utf8) }
-            copied = true
-            copyNote = nil
-            APHaptics.success()
-            ReviewTracker.shared.recordExportSuccess()
-            copies += 1
-        }, onCancel: { reason in
-            copyNote = reason.message
-            FoliaAnnounce.post(reason.message)
-        }, onWaiting: { waiting in
-            copyNote = waiting ? "Getting the next ad ready" : nil
-        })
+    /// Copies all the text at once.
+    private func copyAll(_ doc: DocRecord) {
+        UIPasteboard.general.string = ExportBuilder.text(doc: doc).flatMap { String(data: $0.data, encoding: .utf8) }
+        copied = true
+        APHaptics.success()
+        ReviewTracker.shared.recordExportSuccess()
+        copies += 1
     }
 
     var body: some View {
@@ -249,16 +237,12 @@ struct TextResultView: View {
                         }
                     }
                     VStack(spacing: AP.Space.s) {
-                        // Above the buttons: a long text pushes the lower ones off screen, and the note must be
-                        // seen before "Copy all text" is tapped.
-                        AdNote(text: AdNote.copySaveOrShare)
                         Button {
-                            requestCopy(doc)
+                            copyAll(doc)
                         } label: { Label(copied ? "Copied" : "Copy all text", systemImage: copied ? "checkmark" : "doc.on.doc") }
                             .buttonStyle(.apSecondaryWide)
-                        if let copyNote { StatusLine(text: copyNote, tone: .neutral) }
                         if let file = ExportBuilder.text(doc: doc) {
-                            FoliaExportBar(files: [file], showsNote: false)
+                            FoliaExportBar(files: [file])
                         }
                     }
                 }

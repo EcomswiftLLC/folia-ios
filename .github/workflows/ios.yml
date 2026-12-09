@@ -28,7 +28,18 @@ jobs:
       - name: Release configuration compiles
         run: |
           set -o pipefail
-          xcodebuild build -project Folia.xcodeproj -scheme Folia -configuration Release -destination "generic/platform=iOS Simulator" ARCHS=arm64 CODE_SIGNING_ALLOWED=NO | tee build/release.log | grep -E "error:|BUILD" | tail -n 40
+          xcodebuild build -project Folia.xcodeproj -scheme Folia -configuration Release -destination "generic/platform=iOS Simulator" -derivedDataPath build/rel ARCHS=arm64 CODE_SIGNING_ALLOWED=NO | tee build/release.log | grep -E "error:|BUILD" | tail -n 40
+      - name: Release binary has the banner and no rewarded ad
+        run: |
+          BIN="build/rel/Build/Products/Release-iphonesimulator/Folia.app/Folia"
+          test -f "$BIN" || { echo "No app binary at $BIN"; exit 1; }
+          # Sanity: the banner view really is in this build, so the checks below look at the right file.
+          grep -a -q "BannerAdSlot" "$BIN" || { echo "BannerAdSlot not found in $BIN"; exit 1; }
+          # Guideline 5.6: no rewarded ad code, key or unit id may ship.
+          for s in RewardedGate RewardedPolicy RewardedCancelReason APRewardedAdUnitID ADMOB_REWARDED_UNIT_ID 9035901152; do
+            if grep -a -q "$s" "$BIN" "build/rel/Build/Products/Release-iphonesimulator/Folia.app/Info.plist"; then echo "Rewarded ad leftover found: $s"; exit 1; fi
+          done
+          echo "Banner present, no rewarded ad code"
       - name: Compiler errors (if any)
         if: failure()
         run: grep -E "error:" build/test.log | sort -u | head -80 || true

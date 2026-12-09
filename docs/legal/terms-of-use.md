@@ -7,7 +7,7 @@
 **App:** PDF Scanner & Editor: Folia ("Folia", "the app")
 **Provider:** Ecom Swift LLC, 30 N Gould St #37906, Sheridan, WY 82801, United States ("we", "us")
 **Contact:** support@ecomswiftllc.com
-**Last updated:** November 18, 2026
+**Last updated:** December 9, 2026
 
 By downloading or using Folia you agree to these terms. If you do not agree, do not use the app.
 
@@ -23,9 +23,8 @@ We give you a personal, non-exclusive, non-transferable, revocable licence to in
 
 Folia is free. There is no subscription and no in-app purchase. The app is supported by advertising from Google AdMob:
 
-- a banner ad can appear on the Documents screen;
-- before you save, share or print a finished document, the app offers one rewarded video ad that you choose to watch ("Watch a short ad to export"). One watched ad covers your exports for 2 minutes;
-- if no ad is available, the export goes ahead without one.
+- a banner ad can appear below the document list on the Documents screen. This is the only ad in the app;
+- saving, sharing, printing and copying never involve an ad.
 
 Ads are provided by a third party. We do not control which ads are shown, and we are not responsible for the products, services or websites that ads promote. If you see an ad that seems inappropriate, write to support@ecomswiftllc.com. How ad data is handled is explained in the Privacy Policy.
 

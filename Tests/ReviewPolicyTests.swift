@@ -6,18 +6,16 @@ final class ReviewPolicyTests: XCTestCase {
 
     private func snapshot(
         exports: Int = 3, sessions: Int = 3, installedDaysAgo: Double = 1,
-        adSecondsAgo: Double? = nil, lastRequestDaysAgo: Double? = nil, lastVersion: String? = nil,
-        adOnScreen: Bool = false, sheetOnScreen: Bool = false
+        lastRequestDaysAgo: Double? = nil, lastVersion: String? = nil,
+        sheetOnScreen: Bool = false
     ) -> ReviewSnapshot {
         ReviewSnapshot(
             installDate: now.addingTimeInterval(-installedDaysAgo * 86_400),
             sessionCount: sessions,
             successfulExports: exports,
-            lastAdDismissed: adSecondsAgo.map { now.addingTimeInterval(-$0) },
             lastRequestDate: lastRequestDaysAgo.map { now.addingTimeInterval(-$0 * 86_400) },
             lastRequestVersion: lastVersion,
             currentVersion: "1.0",
-            adOnScreen: adOnScreen,
             shareSheetOnScreen: sheetOnScreen
         )
     }
@@ -37,17 +35,7 @@ final class ReviewPolicyTests: XCTestCase {
         XCTAssertEqual(ReviewPolicy.evaluate(snapshot(sessions: 3, installedDaysAgo: 0.1), now: now), .request)
     }
 
-    func testNotWithinSixtySecondsOfAnAd() {
-        if case .blocked(.adShownRecently(let left)) = ReviewPolicy.evaluate(snapshot(adSecondsAgo: 20), now: now) {
-            XCTAssertEqual(left, 40, accuracy: 0.01)
-        } else {
-            XCTFail("expected an ad block")
-        }
-        XCTAssertEqual(ReviewPolicy.evaluate(snapshot(adSecondsAgo: 61), now: now), .request)
-    }
-
-    func testNeverWhileAnAdOrShareSheetIsOnScreen() {
-        XCTAssertEqual(ReviewPolicy.evaluate(snapshot(adOnScreen: true), now: now), .blocked(.adOnScreen))
+    func testNeverWhileTheShareSheetIsOnScreen() {
         XCTAssertEqual(ReviewPolicy.evaluate(snapshot(sheetOnScreen: true), now: now), .blocked(.shareSheetOnScreen))
     }
 
@@ -65,12 +53,10 @@ final class ReviewPolicyTests: XCTestCase {
         tracker.recordSessionStart()
         tracker.recordSessionStart()
         tracker.recordExportSuccess()
-        tracker.recordAdDismissed(at: now)
         tracker.recordRequested(version: "1.0", at: now)
-        let s = tracker.snapshot(adOnScreen: false, shareSheetOnScreen: false, version: "1.0")
+        let s = tracker.snapshot(shareSheetOnScreen: false, version: "1.0")
         XCTAssertEqual(s.sessionCount, 2)
         XCTAssertEqual(s.successfulExports, 1)
-        XCTAssertEqual(s.lastAdDismissed, now)
         XCTAssertEqual(s.lastRequestVersion, "1.0")
     }
 }

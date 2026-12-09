@@ -1,5 +1,7 @@
 Folia is a document scanner and PDF toolkit. Documents are processed and stored on the device. No account, no sign-in, no in-app purchases, no remote switches.
 
+Saving, sharing and exporting are never gated: Share, Files, Photos, Print and "Copy all text" run as soon as they are tapped, with no ad, dialog, wait or purchase before them. The only ad in the app is one banner below the document list on the Documents tab. No other screen shows an ad.
+
 FIRST LAUNCH
 Welcome screen, tap "Get started". Then ads start: Google's consent form (only in regions that require it), then Apple's tracking prompt (only if ads are allowed), then the ads SDK.
 
@@ -23,12 +25,11 @@ ONLY WITH CERTAIN CONTENT OR DEVICES
 - "Remove password" needs a password-protected PDF and its password.
 
 ADS
-A banner below the document list on the Documents tab, labelled "Advertisement", only when there are documents and an ad has loaded.
-Rewarded ad: Share, Files, Photos, Print and "Copy all text" show "Watch a short ad to export" with "Not now" and "Watch ad", only when an ad has loaded. Watching to the end runs the action; one watched ad covers further exports for 2 minutes. Closing it early exports nothing; the next tap waits up to 6 seconds for a new ad. If no ad is available, the action simply runs, with no dialog. A line next to these buttons says so, as do the welcome screen and Settings.
+One banner below the document list on the Documents tab (scroll to the end of the list), labelled "Advertisement", shown only when there are documents and an ad has loaded. It is the only ad in the app; the Tools tab, documents, pages, the export sheet and Settings show no ads.
 Settings shows "Ad privacy choices" only where Google requires it.
 
 RATING PROMPT
-Apple's system prompt only, requested after a successful export once there are 3 of them and the app has been installed 2 days or opened 3 times; not within 60 seconds of a rewarded ad; at most once per version and every 120 days. Apple decides whether it appears. "Rate Folia" in Settings opens the App Store review page.
+Apple's system prompt only, requested after a successful export once there are 3 of them and the app has been installed 2 days or opened 3 times; never while the share sheet or Files picker is open; at most once per version and every 120 days. Apple decides whether it appears. "Rate Folia" in Settings opens the App Store review page.
 
 PERMISSIONS
 Camera for scanning. Photos are picked with Apple's picker. Saving asks for add-only access.

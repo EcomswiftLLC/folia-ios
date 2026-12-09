@@ -47,15 +47,31 @@ jobs:
           # We declare no tracking domains (iOS would block them for people who deny ATT), so every manifest must be false/absent.
           PB=/usr/libexec/PlistBuddy
           APP=build/Folia.xcarchive/Products/Applications/Folia.app
-          find "$APP" -name PrivacyInfo.xcprivacy | while read -r f; do
+          # Fails the build instead of editing any file: fix the manifest at its source (our own or the SDK's).
+          BAD=0
+          while read -r f; do
             tracking=$($PB -c "Print :NSPrivacyTracking" "$f" 2>/dev/null || echo missing)
             domains=$($PB -c "Print :NSPrivacyTrackingDomains" "$f" 2>/dev/null | grep -c . || true)
             echo "$f: NSPrivacyTracking=$tracking domains-lines=$domains"
             if [ "$tracking" = "true" ] && [ "$domains" -le 2 ]; then
-              $PB -c "Set :NSPrivacyTracking false" "$f"
-              echo "  -> set NSPrivacyTracking false (no tracking domains declared)"
+              echo "  -> NSPrivacyTracking=true with no tracking domains (ITMS-91064)"
+              BAD=1
             fi
+          done < <(find "$APP" -name PrivacyInfo.xcprivacy)
+          test "$(find "$APP" -name PrivacyInfo.xcprivacy | wc -l)" -gt 0 || { echo "No privacy manifest found in $APP"; exit 1; }
+          exit $BAD
+
+      - name: Archive has the banner and no rewarded ad
+        run: |
+          BIN="build/Folia.xcarchive/Products/Applications/Folia.app/Folia"
+          test -f "$BIN" || { echo "No app binary at $BIN"; exit 1; }
+          # Sanity: the banner view really is in this build, so the checks below look at the right file.
+          grep -a -q "BannerAdSlot" "$BIN" || { echo "BannerAdSlot not found in $BIN"; exit 1; }
+          # Guideline 5.6: no rewarded ad code, key or unit id may ship.
+          for s in RewardedGate RewardedPolicy RewardedCancelReason APRewardedAdUnitID ADMOB_REWARDED_UNIT_ID 9035901152; do
+            if grep -a -q "$s" "$BIN" "build/Folia.xcarchive/Products/Applications/Folia.app/Info.plist"; then echo "Rewarded ad leftover found: $s"; exit 1; fi
           done
+          echo "Banner present, no rewarded ad code"
 
       - name: Check production ad ids in the archive
         run: |

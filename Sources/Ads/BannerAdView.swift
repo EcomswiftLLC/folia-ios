@@ -58,7 +58,7 @@ struct BannerSlotLogic: Equatable {
 
 /// Size rules for banners. Inline adaptive is the right size for scrolling content.
 enum BannerSizing {
-    /// Upper bound for the inline adaptive height, so a banner never dominates a browse screen.
+    /// Upper bound for the inline adaptive height, so a banner never dominates the Documents list.
     static let inlineMaxHeight: CGFloat = 150
     /// Spacing kept around an inline banner once it shows (at least 16 pt from neighbouring rows).
     static let inlineTopSpacing: CGFloat = 24
@@ -175,9 +175,9 @@ final class BannerAdSlot: NSObject, ObservableObject, BannerViewDelegate {
 // MARK: - SwiftUI views
 
 /// End-of-content banner with built-in spacing: 24 pt above, 16 pt below and a small "Advertisement" label,
-/// all only while an ad is showing. Collapses to nothing otherwise. Use this on every browse screen.
+/// all only while an ad is showing. Collapses to nothing otherwise. Folia shows it at the end of the Documents list.
 @MainActor
-struct CKInlineBanner: View {
+struct InlineBanner: View {
     @StateObject private var ownSlot = BannerAdSlot()
     private let externalSlot: BannerAdSlot?
 

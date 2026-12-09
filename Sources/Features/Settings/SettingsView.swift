@@ -81,7 +81,10 @@ struct SettingsView: View {
                         }
                     }
 
-                    AdNote(text: "Folia is free and supported by ads. " + AdNote.everyExport, alignment: .leading)
+                    Text("Folia is free and supported by banner ads.")
+                        .font(AP.Font.caption)
+                        .foregroundStyle(AP.Palette.mist)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text("Version \(version)")
                         .font(AP.Font.caption)
                         .foregroundStyle(AP.Palette.mist)
@@ -187,7 +190,10 @@ struct OnboardingView: View {
                     }
                     .padding(.top, AP.Space.xl)
                     Spacer(minLength: AP.Space.l)
-                    AdNote(text: "Free, supported by ads. " + AdNote.everyExport, alignment: .leading)
+                    Text("Free, supported by banner ads.")
+                        .font(AP.Font.caption)
+                        .foregroundStyle(AP.Palette.mist)
+                        .fixedSize(horizontal: false, vertical: true)
                         .padding(.bottom, AP.Space.s)
                     Button {
                         withAnimation(.easeInOut(duration: 0.3)) { appState.hasOnboarded = true }

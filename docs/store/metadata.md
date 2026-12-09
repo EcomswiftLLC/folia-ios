@@ -9,7 +9,7 @@ Naming rule (owner, always): search keywords first, brand last, one colon.
 | Home screen name | Folia | |
 | Keywords | document,ocr,text,split,password,lock,watermark,id card,jpg,converter,copier,receipt,paper | 100 |
 | Category | Productivity (secondary: Business) | |
-| Price | Free, ads (AdMob banner on Documents + opt-in rewarded ad before export) | |
+| Ads | AdMob banner ads only (below the Documents list) | |
 | Bundle id | com.ecomswift.folia | |
 | Fallback name if taken | Document Scanner & PDF: Folia (28) | |
 
