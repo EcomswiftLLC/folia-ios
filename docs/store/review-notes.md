@@ -8,6 +8,9 @@ Welcome screen, tap "Get started". Then ads start: Google's consent form (only i
 DOCUMENTS TAB
 Scan with Apple's document camera, or add from Photos or Files (PDF or image). Search titles and page text, sort menu, gear for Settings. LONG-PRESS a document: Rename, Duplicate, Delete.
 
+SETTINGS (gear on the Documents tab)
+New pages look (default look for new scans), PDF page size (default for exports), your saved signature with Remove, Ad privacy choices (only where required), Rate Folia, Support, Privacy policy, Email us, Report an ad, Version.
+
 DOCUMENT
 Tap a page to open it. LONG-PRESS a page: Rotate left, Rotate right, Delete page. "+" adds pages. "..." menu: Extract text, Sign and fill, Add page numbers, Add watermark, Protect with password, Look for all pages, Reorder pages (drag handles; delete with the red button), Rename, Duplicate, Delete document. Export button: PDF or JPG, page size, quality, searchable text, then Share, Files, Print, and Photos for JPG.
 
@@ -30,7 +33,7 @@ Settings shows "Ad privacy choices" only where Google requires it.
 "Report an ad" in Settings (gear on the Documents tab) opens an email to support@ecomswiftllc.com to report an inappropriate or age-inappropriate ad; if this device cannot send email, it shows that address with a "Copy address" button.
 
 RATING PROMPT
-Apple's system prompt only, requested after a successful export once there are 3 of them and the app has been installed 2 days or opened 3 times; never while the share sheet or Files picker is open; at most once per version and every 120 days. Apple decides whether it appears. "Rate Folia" in Settings opens the App Store review page.
+Apple's system prompt only, requested after a successful export or "Copy all text" once there are 3 of them and the app has been installed 2 days or opened 3 times; never while the share sheet or Files picker is open; at most once per version and every 120 days. Apple decides whether it appears. "Rate Folia" in Settings opens the App Store review page.
 
 PERMISSIONS
 Camera for scanning. Photos are picked with Apple's picker. Saving asks for add-only access.
