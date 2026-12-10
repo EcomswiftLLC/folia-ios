@@ -27,6 +27,7 @@ ONLY WITH CERTAIN CONTENT OR DEVICES
 ADS
 One banner below the document list on the Documents tab (scroll to the end of the list), labelled "Advertisement", shown only when there are documents and an ad has loaded. It is the only ad in the app; the Tools tab, documents, pages, the export sheet and Settings show no ads.
 Settings shows "Ad privacy choices" only where Google requires it.
+"Report an ad" in Settings (gear on the Documents tab) opens an email to support@ecomswiftllc.com to report an inappropriate or age-inappropriate ad; if this device cannot send email, it shows that address with a "Copy address" button.
 
 RATING PROMPT
 Apple's system prompt only, requested after a successful export once there are 3 of them and the app has been installed 2 days or opened 3 times; never while the share sheet or Files picker is open; at most once per version and every 120 days. Apple decides whether it appears. "Rate Folia" in Settings opens the App Store review page.

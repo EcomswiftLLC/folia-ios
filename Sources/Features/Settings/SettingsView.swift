@@ -78,6 +78,9 @@ struct SettingsView: View {
                             APHairline()
                             link("Email us", symbol: "envelope", url: URL(string: "mailto:support@ecomswiftllc.com")!)
                             APHairline()
+                            ReportAdButton { rowLabel(AdReport.title, symbol: "exclamationmark.bubble") }
+                                .buttonStyle(.plain)
+                            APHairline()
                         }
                     }
 
