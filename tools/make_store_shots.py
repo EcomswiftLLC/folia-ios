@@ -16,7 +16,7 @@ SERIF_B = r"C:\Windows\Fonts\georgiab.ttf"
 SLIDES = [
     ("library-light", ["Every document,", "in one place."], "Search titles and the words inside them"),
     ("page-light", ["Paper in,", "clean PDF out."], "Edges found, page straightened, light evened out"),
-    ("crop-light", ["Fine-tune the", "corners."], "Drag, rotate and choose a look for each page"),
+    ("crop-light", ["Fine-tune the", "corners."], "Drag a corner, or let Folia find the edges"),
     ("sign-light", ["Sign without", "printing."], "Place your signature, the date or text on any PDF"),
     ("text-light", ["Copy the words", "from your scans."], "Text is read on your device, nothing is uploaded"),
     ("tools-light", ["Twelve PDF tools,", "in one app."], "Merge, split, compress, protect and more"),
