@@ -133,3 +133,33 @@ enum APAppearance {
         }
     }
 }
+
+// MARK: - Short windows (iPhone in landscape)
+
+/// The tab bar floats over the screen. In a short window it would sit on top of text and controls, so the scrolling
+/// area ends above it: a view that does not reach the safe area edge is not extended under the bar.
+private struct APAboveTabBar: ViewModifier {
+    @Environment(\.verticalSizeClass) private var vSize
+
+    func body(content: Content) -> some View {
+        if vSize == .compact {
+            content.padding(.bottom, 1).clipped()
+        } else {
+            content
+        }
+    }
+}
+
+/// A screen opened from a tab keeps its Back button, so in a short window it can use the tab bar's height too.
+private struct APHidesTabBarWhenShort: ViewModifier {
+    @Environment(\.verticalSizeClass) private var vSize
+
+    func body(content: Content) -> some View {
+        content.toolbar(vSize == .compact ? .hidden : .automatic, for: .tabBar)
+    }
+}
+
+extension View {
+    func apAboveTabBar() -> some View { modifier(APAboveTabBar()) }
+    func apHidesTabBarWhenShort() -> some View { modifier(APHidesTabBarWhenShort()) }
+}

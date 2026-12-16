@@ -99,7 +99,9 @@ jobs:
             sleep "$WAIT"
             xcrun simctl io "$DEST" screenshot "shots/$SCREEN-$MODE.png" || true
           }
-          for SCREEN in library library-empty doc page page-bw crop export tools sign text split compress onboarding settings; do shoot "$SCREEN" light 22; done
+          for SCREEN in library library-empty doc page page-bw crop tools sign text split compress onboarding settings; do shoot "$SCREEN" light 22; done
+          # Export builds the PDF when it opens, so give it longer.
+          shoot export light 45
           for SCREEN in library page tools doc; do shoot "$SCREEN" dark 22; done
           ls shots
       - uses: actions/upload-artifact@v4
@@ -156,7 +158,9 @@ jobs:
             sleep "$WAIT"
             xcrun simctl io "$DEST" screenshot "shots/$SCREEN-$MODE.png" || true
           }
-          for SCREEN in library library-empty doc page page-bw crop export tools sign text split compress onboarding settings; do shoot "$SCREEN" light 22; done
+          for SCREEN in library library-empty doc page page-bw crop tools sign text split compress onboarding settings; do shoot "$SCREEN" light 22; done
+          # Export builds the PDF when it opens, so give it longer.
+          shoot export light 45
           for SCREEN in library page tools doc; do shoot "$SCREEN" dark 22; done
           ls shots
       - uses: actions/upload-artifact@v4

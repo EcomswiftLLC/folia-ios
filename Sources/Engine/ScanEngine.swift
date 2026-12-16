@@ -260,11 +260,32 @@ struct OCRLine: Codable, Equatable {
 
 enum OCREngine {
     /// Reads text on the device with Apple's Vision framework. Nothing is uploaded.
+    ///
+    /// Vision picks the language by itself, so a scan in any script it knows is read. On a page in Latin letters it can
+    /// still take a single symbol for a letter of another script (a "%" after a number has come back as a Korean
+    /// syllable). When that happens the affected lines are read a second time with Latin languages only.
     static func recognize(_ image: CGImage) -> [OCRLine] {
+        let lines = fixingStrayGlyphs(read(image, languages: nil)) {
+            read(image, languages: latinLanguages())
+        }
+        // Reading order: top to bottom, then left to right.
+        return lines.sorted { a, b in
+            if abs(a.y - b.y) > 0.012 { return a.y > b.y }
+            return a.x < b.x
+        }
+    }
+
+    /// One Vision pass. `languages` nil means Vision detects the language.
+    private static func read(_ image: CGImage, languages: [String]?) -> [OCRLine] {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = true
-        request.automaticallyDetectsLanguage = true
+        if let languages {
+            request.automaticallyDetectsLanguage = false
+            request.recognitionLanguages = languages
+        } else {
+            request.automaticallyDetectsLanguage = true
+        }
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
         guard (try? handler.perform([request])) != nil, let results = request.results else { return [] }
         var lines: [OCRLine] = []
@@ -275,11 +296,67 @@ enum OCREngine {
             let box = observation.boundingBox
             lines.append(OCRLine(text: text, x: box.minX, y: box.minY, w: box.width, h: box.height))
         }
-        // Reading order: top to bottom, then left to right.
-        return lines.sorted { a, b in
-            if abs(a.y - b.y) > 0.012 { return a.y > b.y }
-            return a.x < b.x
+        return lines
+    }
+
+    /// The person's own Latin-script languages first, then English.
+    static func latinLanguages(preferred: [String] = Locale.preferredLanguages) -> [String] {
+        let supported = ["en": "en-US", "fr": "fr-FR", "it": "it-IT", "de": "de-DE", "es": "es-ES", "pt": "pt-BR"]
+        var result: [String] = []
+        for identifier in preferred {
+            if let language = supported[String(identifier.prefix(2))], !result.contains(language) { result.append(language) }
         }
+        if !result.contains("en-US") { result.append("en-US") }
+        return result
+    }
+
+    /// Letters of scripts that are not Latin: Cyrillic, Arabic, Thai, Korean, Japanese and Chinese.
+    private static func isOtherScript(_ scalar: Unicode.Scalar) -> Bool {
+        switch scalar.value {
+        case 0x0400...0x04FF, 0x0600...0x06FF, 0x0E00...0x0E7F, 0x1100...0x11FF, 0x3040...0x30FF,
+             0x3130...0x318F, 0x3400...0x4DBF, 0x4E00...0x9FFF, 0xAC00...0xD7AF:
+            return true
+        default:
+            return false
+        }
+    }
+
+    /// True when a letter of another script sits right after a number, the shape of a misread symbol.
+    static func hasGlyphAfterNumber(_ text: String) -> Bool {
+        var afterDigit = false
+        for scalar in text.unicodeScalars {
+            if afterDigit && isOtherScript(scalar) { return true }
+            if scalar != " " { afterDigit = CharacterSet.decimalDigits.contains(scalar) }
+        }
+        return false
+    }
+
+    /// Replaces misread lines with the same lines from a Latin-only pass. It does so only on a page that is clearly in
+    /// Latin letters (at most two letters of any other script), so real text in another script is never touched.
+    /// `latinPass` runs only when there is something to fix.
+    static func fixingStrayGlyphs(_ lines: [OCRLine], latinPass: () -> [OCRLine]) -> [OCRLine] {
+        var latin = 0
+        var other = 0
+        for scalar in lines.flatMap({ $0.text.unicodeScalars }) {
+            if isOtherScript(scalar) { other += 1 } else if CharacterSet.letters.contains(scalar) { latin += 1 }
+        }
+        guard other > 0, other <= 2, latin >= 20, lines.contains(where: { hasGlyphAfterNumber($0.text) }) else { return lines }
+        let second = latinPass()
+        return lines.map { line in
+            guard hasGlyphAfterNumber(line.text),
+                  let match = second.max(by: { overlap($0, line) < overlap($1, line) }),
+                  overlap(match, line) > 0.5 else { return line }
+            return match
+        }
+    }
+
+    /// Shared area of two boxes as a fraction of the area they cover together.
+    private static func overlap(_ a: OCRLine, _ b: OCRLine) -> Double {
+        let width = min(a.x + a.w, b.x + b.w) - max(a.x, b.x)
+        let height = min(a.y + a.h, b.y + b.h) - max(a.y, b.y)
+        guard width > 0, height > 0 else { return 0 }
+        let shared = width * height
+        return shared / (a.w * a.h + b.w * b.h - shared)
     }
 
     static func plainText(_ lines: [OCRLine]) -> String {

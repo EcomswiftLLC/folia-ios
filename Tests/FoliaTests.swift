@@ -122,6 +122,42 @@ final class FoliaTests: XCTestCase {
         XCTAssertTrue(joined.contains("FOLIA"), "recognised: \(joined)")
     }
 
+    /// The sample receipt, rendered the way the app renders it before reading: "Tax 10%" must come out as written.
+    func testReceiptPercentSignIsReadAsPercent() throws {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "receipt", withExtension: "jpg"))
+        let photo = try XCTUnwrap(PhotoLoader.decode(try Data(contentsOf: url), maxPixel: 2600))
+        let quad = Quad(tl: CGPoint(x: 0.2889, y: 0.0875), tr: CGPoint(x: 0.7, y: 0.1042),
+                        br: CGPoint(x: 0.7322, y: 0.8958), bl: CGPoint(x: 0.2511, y: 0.915))
+        let page = try XCTUnwrap(PageRenderer.render(photo, filter: .bw, quad: quad, quarterTurns: 0, maxSide: 2000))
+        let text = OCREngine.plainText(OCREngine.recognize(page))
+        XCTAssertTrue(text.contains("10%"), "recognised: \(text)")
+        XCTAssertFalse(OCREngine.hasGlyphAfterNumber(text), "recognised: \(text)")
+    }
+
+    private func line(_ text: String, y: Double) -> OCRLine { OCRLine(text: text, x: 0.1, y: y, w: 0.4, h: 0.03) }
+
+    func testMisreadGlyphAfterNumberIsReplacedFromTheLatinPass() {
+        let page = [line("CORNER COFFEE and pastries", y: 0.9), line("Tax 10\u{C751}", y: 0.5)]
+        let fixed = OCREngine.fixingStrayGlyphs(page) { [line("Tax 10%", y: 0.501), line("elsewhere", y: 0.2)] }
+        XCTAssertEqual(fixed.map(\.text), ["CORNER COFFEE and pastries", "Tax 10%"])
+    }
+
+    func testRealTextInAnotherScriptIsLeftAlone() {
+        // A Korean line, and a two-letter name on an English page: neither is a misread symbol.
+        for page in [[line("\u{D569}\u{ACC4} 10\u{C6D0}", y: 0.5), line("Total price of the whole order", y: 0.9)],
+                     [line("Signed by \u{738B}\u{4F1F}", y: 0.5), line("Total price of the whole order", y: 0.9)]] {
+            var ranSecondPass = false
+            let fixed = OCREngine.fixingStrayGlyphs(page) { ranSecondPass = true; return [] }
+            XCTAssertEqual(fixed, page)
+            XCTAssertFalse(ranSecondPass)
+        }
+    }
+
+    func testLatinLanguagesFollowThePersonThenEnglish() {
+        XCTAssertEqual(OCREngine.latinLanguages(preferred: ["de-CH", "ko-KR", "fr-FR"]), ["de-DE", "fr-FR", "en-US"])
+        XCTAssertEqual(OCREngine.latinLanguages(preferred: []), ["en-US"])
+    }
+
     // MARK: PDF building
 
     func testPageSizes() {

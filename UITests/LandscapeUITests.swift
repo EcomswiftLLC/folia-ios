@@ -27,7 +27,8 @@ final class LandscapeUITests: XCTestCase {
         }
     }
 
-    private func check(_ screen: String, settle: TimeInterval = 18, file: StaticString = #filePath, line: UInt = #line) {
+    private func check(_ screen: String, settle: TimeInterval = 18, hittable: [String] = [],
+                       file: StaticString = #filePath, line: UInt = #line) {
         let app = XCUIApplication()
         app.launchArguments = ["-foScreen", screen]
         XCUIDevice.shared.orientation = .landscapeLeft
@@ -50,13 +51,19 @@ final class LandscapeUITests: XCTestCase {
         shot.lifetime = .keepAlways
         add(shot)
 
+        // These must be on screen and clear of the tab bar as the screen opens, without scrolling.
+        for label in hittable {
+            let button = app.buttons[label].firstMatch
+            XCTAssertTrue(button.exists && button.isHittable, "\(screen): \(label) is covered or off screen", file: file, line: line)
+        }
+
         XCTAssertGreaterThan(frame.width, frame.height, "\(screen): window is \(Int(frame.width))x\(Int(frame.height)), not landscape", file: file, line: line)
         XCTAssertTrue(app.state == .runningForeground, "\(screen): app left the foreground", file: file, line: line)
         app.terminate()
     }
 
-    func testLibrary() { check("library") }
-    func testLibraryEmpty() { check("library-empty", settle: 8) }
+    func testLibrary() { check("library", hittable: ["Scan"]) }
+    func testLibraryEmpty() { check("library-empty", settle: 8, hittable: ["Scan a document", "Photos", "Files"]) }
     func testDocument() { check("doc") }
     func testPage() { check("page") }
     func testCrop() { check("crop") }

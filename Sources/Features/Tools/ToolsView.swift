@@ -84,8 +84,11 @@ struct ToolsView: View {
     @EnvironmentObject private var importer: ImportController
     @Environment(\.horizontalSizeClass) private var hSize
 
+    @Environment(\.verticalSizeClass) private var vSize
+
     private var toolColumns: [GridItem] {
-        hSize == .regular
+        if vSize == .compact { return [GridItem(.adaptive(minimum: 190), spacing: AP.Space.s)] }
+        return hSize == .regular
             ? [GridItem(.adaptive(minimum: 240), spacing: AP.Space.s)]
             : [GridItem(.flexible(), spacing: AP.Space.s), GridItem(.flexible(), spacing: AP.Space.s)]
     }
@@ -123,10 +126,11 @@ struct ToolsView: View {
                 .padding(.horizontal, AP.Space.m)
                 .padding(.bottom, AP.Space.l)
             }
+            .apAboveTabBar()
             .apScreen()
             .navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(for: ToolKind.self) { $0.destination }
-            .navigationDestination(for: ToolRoute.self) { $0.destination }
+            .navigationDestination(for: ToolKind.self) { $0.destination.apHidesTabBarWhenShort() }
+            .navigationDestination(for: ToolRoute.self) { $0.destination.apHidesTabBarWhenShort() }
         }
     }
 }

@@ -54,6 +54,8 @@ targets:
     platform: iOS
     sources:
       - Tests
+      - path: design/samples/receipt.jpg
+        buildPhase: resources
     dependencies:
       - target: Folia
     settings:

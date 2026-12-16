@@ -43,6 +43,7 @@ struct LibraryView: View {
     @EnvironmentObject private var store: DocStore
     @EnvironmentObject private var importer: ImportController
     @Environment(\.horizontalSizeClass) private var hSize
+    @Environment(\.verticalSizeClass) private var vSize
     @AppStorage(FoliaPrefs.sortKey) private var sortRaw = LibrarySort.newest.rawValue
 
     @State private var path = NavigationPath()
@@ -53,6 +54,9 @@ struct LibraryView: View {
     @State private var deleting: DocRecord?
     /// The "some documents could not be read" notice can be closed for this session. A failed save cannot.
     @State private var damageNoticeClosed = false
+
+    /// An iPhone in landscape.
+    private var isShort: Bool { vSize == .compact }
 
     private var sort: LibrarySort { LibrarySort(rawValue: sortRaw) ?? .newest }
 
@@ -69,7 +73,8 @@ struct LibraryView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: AP.Space.l) {
-                    ToolHeader(title: "Documents", subtitle: subtitle)
+                    // The empty state says the same thing, and a short window has no room for both.
+                    if !(isShort && store.docs.isEmpty) { ToolHeader(title: "Documents", subtitle: subtitle) }
                     if let problem = store.libraryProblem, !(problem == .damaged && damageNoticeClosed) {
                         LibraryProblemBanner(
                             problem: problem,
@@ -94,14 +99,19 @@ struct LibraryView: View {
                 .padding(.horizontal, AP.Space.m)
                 .padding(.bottom, AP.Space.l)
             }
+            .apAboveTabBar()
             .apScreen()
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search titles and text")
             .toolbar { toolbar }
             .safeAreaInset(edge: .bottom) { actionBar }
-            .navigationDestination(for: UUID.self) { DocumentView(docID: $0, openTool: { path.append($0) }) }
-            .navigationDestination(for: PageRoute.self) { PageEditorView(docID: $0.docID, startPage: $0.pageID) }
-            .navigationDestination(for: ToolRoute.self) { $0.destination }
+            .navigationDestination(for: UUID.self) {
+                DocumentView(docID: $0, openTool: { path.append($0) }).apHidesTabBarWhenShort()
+            }
+            .navigationDestination(for: PageRoute.self) {
+                PageEditorView(docID: $0.docID, startPage: $0.pageID).apHidesTabBarWhenShort()
+            }
+            .navigationDestination(for: ToolRoute.self) { $0.destination.apHidesTabBarWhenShort() }
         }
         .sheet(isPresented: $showSettings) { SettingsView() }
         .onChangeCompat(of: store.libraryProblem) { _, problem in
@@ -144,7 +154,7 @@ struct LibraryView: View {
     // MARK: Parts
 
     private var grid: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: hSize == .regular ? 210 : 150), spacing: AP.Space.m)], spacing: AP.Space.l) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: isShort ? 130 : (hSize == .regular ? 210 : 150)), spacing: AP.Space.m)], spacing: AP.Space.l) {
             ForEach(visible) { doc in
                 NavigationLink(value: doc.id) { DocCard(doc: doc) }
                     .buttonStyle(.plain)
@@ -162,26 +172,33 @@ struct LibraryView: View {
     }
 
     private var emptyLibrary: some View {
-        VStack(spacing: AP.Space.l) {
-            EmptyStateView(
-                symbol: "doc.viewfinder",
-                title: "Your first scan starts here",
-                message: "Point the camera at a page, or bring in photos and PDFs you already have."
-            )
-            VStack(spacing: AP.Space.s) {
-                Button { importer.scan() } label: { Label("Scan a document", systemImage: "camera.viewfinder") }
-                    .buttonStyle(.apPrimaryWide)
-                HStack(spacing: AP.Space.s) {
-                    Button { importer.choosePhotos() } label: { Label("Photos", systemImage: "photo.on.rectangle") }
-                        .buttonStyle(.apSecondaryWide)
-                    Button { importer.chooseFiles() } label: { Label("Files", systemImage: "folder") }
-                        .buttonStyle(.apSecondaryWide)
-                }
+        let message = EmptyStateView(
+            symbol: "doc.viewfinder",
+            title: "Your first scan starts here",
+            message: "Point the camera at a page, or bring in photos and PDFs you already have."
+        )
+        let actions = VStack(spacing: AP.Space.s) {
+            Button { importer.scan() } label: { Label("Scan a document", systemImage: "camera.viewfinder") }
+                .buttonStyle(.apPrimaryWide)
+            HStack(spacing: AP.Space.s) {
+                Button { importer.choosePhotos() } label: { Label("Photos", systemImage: "photo.on.rectangle") }
+                    .buttonStyle(.apSecondaryWide)
+                Button { importer.chooseFiles() } label: { Label("Files", systemImage: "folder") }
+                    .buttonStyle(.apSecondaryWide)
             }
-            .frame(maxWidth: 360)
+        }
+        .frame(maxWidth: 360)
+
+        // Side by side in a short window, so the buttons are on screen without scrolling.
+        return Group {
+            if isShort {
+                HStack(spacing: AP.Space.l) { message; actions }
+            } else {
+                VStack(spacing: AP.Space.l) { message; actions }
+                    .padding(.top, AP.Space.xl)
+            }
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, AP.Space.xl)
     }
 
     @ToolbarContentBuilder
@@ -189,6 +206,17 @@ struct LibraryView: View {
         ToolbarItem(placement: .topBarLeading) {
             Button { showSettings = true } label: { Image(systemName: "gearshape") }
                 .accessibilityLabel(Text("Settings"))
+        }
+        // In a short window Scan and Add move up here: a second bar above the tab bar would leave no room for pages.
+        if isShort && !store.docs.isEmpty {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { importer.scan() } label: { Image(systemName: "camera.viewfinder") }
+                    .accessibilityLabel(Text("Scan"))
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                AddPagesMenu(into: nil) { Image(systemName: "plus") }
+                    .accessibilityLabel(Text("Add from Photos or Files"))
+            }
         }
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
@@ -204,7 +232,7 @@ struct LibraryView: View {
 
     @ViewBuilder
     private var actionBar: some View {
-        if !store.docs.isEmpty {
+        if !store.docs.isEmpty && !isShort {
             HStack(spacing: AP.Space.s) {
                 Button { importer.scan() } label: { Label("Scan", systemImage: "camera.viewfinder") }
                     .buttonStyle(.apPrimary)

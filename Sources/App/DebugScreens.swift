@@ -123,15 +123,13 @@ struct DebugHost: View {
             }
         }
         seeded = ids
-        // Text recognition is slow on a CI simulator, so only the screen that shows recognised text waits for it.
-        if screen == "text", ids.indices.contains(1) { await store.recognizeText(docID: ids[1]) }
+        // Text recognition is slow on a CI simulator, so only the screens that need a document's text wait for it:
+        // the text screen, and Export, which would otherwise be captured while it is still reading.
+        let shown = screen == "text" ? 1 : (screen == "export" ? 2 : nil)
+        if let shown, ids.indices.contains(shown) { await store.recognizeText(docID: ids[shown]) }
         ready = true
-        for id in ids where !(screen == "text" && id == ids[safe: 1]) { await store.recognizeText(docID: id) }
+        for (index, id) in ids.enumerated() where index != shown { await store.recognizeText(docID: id) }
     }
-}
-
-private extension Array {
-    subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }
 
 /// A plain generated page, used only when no sample photographs are installed.
