@@ -4,6 +4,9 @@
 
 The public support address is read from the "Contact:" line of docs/legal/privacy-policy.md (or from
 FOLIA_SUPPORT_EMAIL if that is set), so it lives in one place. It is shown as selectable text, no mailto link.
+Until the app is on the App Store the pages say "Coming soon". On release day build with FOLIA_RELEASED=1 and
+publish: the pages then link to the listing.
+
 Writes index.html, support/, privacy/, terms/, sitemap.xml, robots.txt. The privacy and terms pages are generated
 from docs/legal/*.md (the draft notice block is stripped). Pure standard library."""
 import html
@@ -18,6 +21,9 @@ LEGAL = ROOT / "docs" / "legal"
 BASE = "https://ecomswiftllc.github.io/folia/"
 UPDATED = "2026-12-09"
 SITE_NAME = "PDF Scanner & Editor: Folia"
+APP_STORE_URL = "https://apps.apple.com/app/id6836099515"
+RELEASED = os.environ.get("FOLIA_RELEASED", "").strip() == "1"
+STORE_LINK = f'<a href="{APP_STORE_URL}" rel="noopener">App Store</a>'
 
 
 def find_support_email():
@@ -116,6 +122,7 @@ FAQ = [
     ("Do I see an ad when I save or share?", "<p>No. Sharing, saving to Files or Photos, printing and copying text happen as soon as you tap the button. The only ad in the app is a banner below the document list on the Documents screen.</p>"),
     ("Can it read the text on a scan?", "<p>Yes. Folia reads text on the device and can make the PDF searchable, so you can search and copy words inside it. You can also copy the text of a scan as plain text.</p>"),
     ("Which devices does it run on?", "<p>iPhone and iPad with iOS 16 or iPadOS 16 or later. Scanning with the camera needs a device with a camera.</p>"),
+    ("Where can I download it?", f"<p>Folia is on the {STORE_LINK} for iPhone and iPad.</p>") if RELEASED else
     ("When can I download it?", "<p>Folia is not released yet. This page will link to the App Store listing once the app is live.</p>"),
     ("Who makes Folia?", "<p>Ecom Swift LLC, a company registered in Wyoming, United States. You can reach us on the <a href=\"support/\">support page</a>.</p>"),
 ]
@@ -132,15 +139,19 @@ FEATURES = [
 ]
 
 
+STORE_BADGE = (f'<a class="badge" href="{APP_STORE_URL}" rel="noopener">Download on the App Store</a>' if RELEASED
+               else '<span class="badge">Coming soon to the App Store</span>')
+
+
 def build_index():
     title = "PDF Scanner & Editor: Folia | Free document scanner for iPhone and iPad"
-    desc = "Free document scanner and PDF toolkit for iPhone and iPad. Scan, read text, sign, merge, split, compress and protect PDFs. Everything stays on your device. Coming soon."
+    desc = "Free document scanner and PDF toolkit for iPhone and iPad. Scan, read text, sign, merge, split, compress and protect PDFs. Everything stays on your device." + ("" if RELEASED else " Coming soon.")
     faq_html = "\n".join(f'<details><summary>{html.escape(q)}</summary><div class="answer">{a}</div></details>' for q, a in FAQ)
     feats = "\n".join(f"<li><h3>{n}</h3><p>{d}</p></li>" for n, d in FEATURES)
     body = head(title, desc, "") + header("") + f"""
 <main id="main">
 <div class="wrap hero">
-<div><h1>Paper in, PDF out.</h1><p class="lede">Scan, sign and tidy documents with nothing to pay and nothing uploaded.</p><span class="badge">Coming soon to the App Store</span></div>
+<div><h1>Paper in, PDF out.</h1><p class="lede">Scan, sign and tidy documents with nothing to pay and nothing uploaded.</p>{STORE_BADGE}</div>
 <div class="art"><img src="assets/icon-512.png" alt="Folia app icon: a sheet of paper with a scan line across it" width="320" height="320"></div>
 </div>
 <section class="block"><div class="wrap"><h2>Everything you do with a PDF</h2><p>Twelve tools in one app, all running on your iPhone or iPad.</p><ul class="grid">
@@ -152,6 +163,9 @@ def build_index():
 </main>
 """ + footer("")
     (OUT / "index.html").write_text(body, encoding="utf-8")
+
+
+PRELAUNCH_NOTE = "" if RELEASED else "<p>Folia is not released yet, so support right now covers questions about the app before launch.</p>\n"
 
 
 def build_support():
@@ -177,8 +191,7 @@ def build_support():
 <p><span class="email">{html.escape(SUPPORT_EMAIL)}</span></p>
 <p class="small">Select the address to copy it into your mail app.</p>
 <p>A message gets answered faster when it includes your device (iPhone or iPad) and its iOS version, what you were doing and what happened, and a screenshot if it helps. Please do not send documents with personal details unless we ask.</p>
-<p>Folia is not released yet, so support right now covers questions about the app before launch.</p>
-<h2>Common questions</h2>
+{PRELAUNCH_NOTE}<h2>Common questions</h2>
 <div class="faq">
 {faq_html}
 </div>
