@@ -2,7 +2,6 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
     @ObservedObject private var ads = AdsManager.shared
 
     @AppStorage(FoliaPrefs.filterKey) private var filterRaw = ScanFilter.auto.rawValue
@@ -12,7 +11,6 @@ struct SettingsView: View {
 
     private let privacyURL = URL(string: "https://ecomswiftllc.github.io/folia/privacy/")!
     private let supportURL = URL(string: "https://ecomswiftllc.github.io/folia/support/")!
-    private let reviewURL = URL(string: "https://apps.apple.com/app/id6836099515?action=write-review")!
 
     var body: some View {
         NavigationStack {
@@ -70,8 +68,6 @@ struct SettingsView: View {
                                 row("Ad privacy choices", symbol: "hand.raised") { ads.presentPrivacyOptions() }
                                 APHairline()
                             }
-                            row("Rate Folia", symbol: "star") { openURL(reviewURL) }
-                            APHairline()
                             link("Support", symbol: "questionmark.circle", url: supportURL)
                             APHairline()
                             link("Privacy policy", symbol: "lock", url: privacyURL)

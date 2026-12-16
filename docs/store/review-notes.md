@@ -9,7 +9,7 @@ DOCUMENTS TAB
 Scan with Apple's document camera, or add from Photos or Files (PDF or image). Search titles and page text, sort menu, gear for Settings. LONG-PRESS a document: Rename, Duplicate, Delete.
 
 SETTINGS (gear on the Documents tab)
-New pages look (default look for new scans), PDF page size (default for exports), your saved signature with Remove, Ad privacy choices (only where required), Rate Folia, Support, Privacy policy, Email us, Report an ad, Version.
+New pages look (default look for new scans), PDF page size (default for exports), your saved signature with Remove, Ad privacy choices (only where required), Support, Privacy policy, Email us, Report an ad, Version.
 
 DOCUMENT
 Tap a page to open it. LONG-PRESS a page: Rotate left, Rotate right, Delete page. "+" adds pages. "..." menu: Extract text, Sign and fill, Add page numbers, Add watermark, Protect with password, Look for all pages, Reorder pages (drag handles; delete with the red button), Rename, Duplicate, Delete document. Export button: PDF or JPG, page size, quality, searchable text, then Share, Files, Print, and Photos for JPG.

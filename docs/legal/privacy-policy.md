@@ -56,6 +56,8 @@ To show and measure ads, the Google Mobile Ads SDK in the app may collect and us
 
 We do not receive this data and we do not combine it with anything we hold. Google's use of the data is described in the Google Privacy Policy (https://policies.google.com/privacy) and on the page "How Google uses information from sites or apps that use our services" (https://policies.google.com/technologies/partner-sites).
 
+**Who we share data with, and how it is protected.** Google is the only third party that receives data through the app, for ads and the ad consent form. We share data only with third parties that give it the same or equal protection as this policy describes.
+
 Some US state privacy laws treat advertising of this kind as "sharing" or "targeted advertising". Folia does not sell your documents. You can limit ad personalisation as described in the next section.
 
 ## 5. Your choices about ads and tracking
