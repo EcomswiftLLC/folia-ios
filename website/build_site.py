@@ -59,6 +59,7 @@ nav.top a{margin-left:20px;color:var(--mute);text-decoration:none;font-size:15px
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;padding:24px 0 8px;list-style:none;margin:0}
 .grid li{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}.grid h3{margin:0 0 6px;font-size:18px}.grid p{margin:0;color:var(--mute);font-size:15px}
 section.block{padding:40px 0}section.block h2{font:400 34px/1.15 Georgia,serif;margin:0 0 8px}section.block>.wrap>p{color:var(--mute);max-width:60ch}
+a.badge{text-decoration:none;min-height:44px;line-height:28px}
 .faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0;padding:0 18px}.faq summary{cursor:pointer;padding:16px 0;font-weight:600;list-style:none}.faq summary::-webkit-details-marker{display:none}
 .faq .answer{padding:0 0 16px;color:var(--mute)}.faq .answer p{margin:0 0 8px}
 .page{padding:40px 0 64px}.doc{max-width:760px}.doc h1{font:400 44px/1.1 Georgia,serif;margin:0 0 12px}.doc h2{font:600 22px/1.3 Georgia,serif;margin:36px 0 8px}
