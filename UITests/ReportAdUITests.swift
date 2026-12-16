@@ -6,7 +6,7 @@ final class ReportAdUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    /// Settings has a Report an ad row (Guideline 2.5.18), and tapping it does something: Mail opens, or the app shows
+    /// Settings has a Report an ad row, and tapping it does something: Mail opens, or the app shows
     /// the support address with a Copy address button (a simulator has no Mail app).
     func testSettingsHasReportAnAdRow() {
         XCUIDevice.shared.orientation = .portrait

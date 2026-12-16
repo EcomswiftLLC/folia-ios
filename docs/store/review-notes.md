@@ -18,7 +18,7 @@ PAGE
 Looks (Original, Auto, Magic colour, Grayscale, Black & white), Crop, Rotate left, Rotate right, All pages (apply the look to every page), Delete. SWIPE to change page; PINCH or DOUBLE-TAP to zoom. Crop: drag the four corners, or use Find edges or Whole photo.
 
 TOOLS TAB
-Scan pages, Photos to PDF, ID card copy, Merge PDFs, Split PDF, Compress PDF, Sign and fill, Page numbers, Watermark, PDF to pictures, Extract text, Protect and unlock. PDF tools take a file from Files or from your scans. Merge: arrows set the order. Sign and fill: add Signature, Text, Date or Tick; DRAG an item to move it; tap it for size, edit and delete. Extract text: "Copy all text", Share or Files; text can also be selected by touch and hold.
+Scan pages, Photos to PDF, ID card copy, Merge PDFs, Split PDF, Compress PDF, Sign and fill, Page numbers, Watermark, PDF to pictures, Extract text, Protect and unlock. PDF tools take a file from Files or from your scans. Merge: arrows set the order. Sign and fill: draw a signature once with a finger (saved on the device), then add Signature, Text, Date or Tick; DRAG an item to move it; tap it for size, edit and delete. Extract text: "Copy all text", Share or Files; text can also be selected by touch and hold.
 There are no keyboard shortcuts or drag and drop between apps.
 
 ONLY WITH CERTAIN CONTENT OR DEVICES

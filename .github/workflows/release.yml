@@ -67,7 +67,7 @@ jobs:
           test -f "$BIN" || { echo "No app binary at $BIN"; exit 1; }
           # Sanity: the banner view really is in this build, so the checks below look at the right file.
           grep -a -q "BannerAdSlot" "$BIN" || { echo "BannerAdSlot not found in $BIN"; exit 1; }
-          # Guideline 5.6: no rewarded ad code, key or unit id may ship.
+          # The banner is the only ad: no rewarded ad code, key or unit id may ship.
           for s in RewardedGate RewardedPolicy RewardedCancelReason APRewardedAdUnitID ADMOB_REWARDED_UNIT_ID 9035901152; do
             if grep -a -q "$s" "$BIN" "build/Folia.xcarchive/Products/Applications/Folia.app/Info.plist"; then echo "Rewarded ad leftover found: $s"; exit 1; fi
           done

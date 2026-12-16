@@ -53,8 +53,6 @@
 	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>Folia uses the camera to scan paper documents. Scans stay on your device and are never uploaded.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Folia opens the photos you choose to turn into documents. They stay on your device and are never uploaded.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Folia saves the pages you export to your photo library.</string>
 	<key>NSUserTrackingUsageDescription</key>

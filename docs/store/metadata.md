@@ -1,6 +1,6 @@
 # Folia: App Store listing (en-US)
 
-Naming rule (owner, always): search keywords first, brand last, one colon.
+Naming rule: search keywords first, brand last, one colon.
 
 | Field | Value | Limit |
 |---|---|---|
