@@ -27,7 +27,7 @@ final class LandscapeUITests: XCTestCase {
         }
     }
 
-    private func check(_ screen: String, settle: TimeInterval = 18, hittable: [String] = [],
+    private func check(_ screen: String, settle: TimeInterval = 18, hittable: [String] = [], readyButton: String? = nil,
                        file: StaticString = #filePath, line: UInt = #line) {
         let app = XCUIApplication()
         app.launchArguments = ["-foScreen", screen]
@@ -42,6 +42,13 @@ final class LandscapeUITests: XCTestCase {
         let deadline = Date().addingTimeInterval(12)
         while Date() < deadline, window.frame.width <= window.frame.height {
             RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+        }
+        // A screen that prepares a file is captured only once the button for that file has become usable.
+        if let readyButton {
+            let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == true AND isEnabled == true"),
+                                                  object: app.buttons[readyButton].firstMatch)
+            XCTAssertEqual(XCTWaiter().wait(for: [ready], timeout: 180), .completed,
+                           "\(screen): still loading", file: file, line: line)
         }
         RunLoop.current.run(until: Date().addingTimeInterval(settle))
 
@@ -65,9 +72,11 @@ final class LandscapeUITests: XCTestCase {
     func testLibrary() { check("library", hittable: ["Scan"]) }
     func testLibraryEmpty() { check("library-empty", settle: 8, hittable: ["Scan a document", "Photos", "Files"]) }
     func testDocument() { check("doc") }
-    func testPage() { check("page") }
+    func testPage() {
+        check("page", hittable: ["Original", "Auto", "Magic colour", "Grayscale", "Black and white", "Crop", "Rotate left", "Rotate right", "Delete"])
+    }
     func testCrop() { check("crop") }
-    func testExport() { check("export") }
+    func testExport() { check("export", settle: 3, readyButton: "Share") }
     func testTools() { check("tools") }
     func testSign() { check("sign") }
     func testText() { check("text", settle: 25) }

@@ -6,6 +6,7 @@ struct PageEditorView: View {
 
     @EnvironmentObject private var store: DocStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.verticalSizeClass) private var vSize
 
     @State private var selected: UUID
     @State private var showCrop = false
@@ -22,7 +23,9 @@ struct PageEditorView: View {
     private var currentIndex: Int { pages.firstIndex { $0.id == selected } ?? 0 }
 
     var body: some View {
-        VStack(spacing: 0) {
+        // In a short window (iPhone in landscape) the controls move beside the page, so the page keeps the full height.
+        let layout = vSize == .compact ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
+        layout {
             if pages.isEmpty {
                 Color.clear.onAppear { dismiss() }
             } else {
@@ -56,34 +59,59 @@ struct PageEditorView: View {
         PageDeletion.wording(deleting: 1, of: pages.count)
     }
 
+    @ViewBuilder
     private func controls(_ page: PageRecord) -> some View {
-        VStack(spacing: AP.Space.m) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: AP.Space.s) {
-                    ForEach(ScanFilter.allCases) { filter in
-                        FilterTile(page: page, filter: filter, selected: page.filter == filter) {
-                            APHaptics.tap()
-                            store.updatePage(docID, page.id) { $0.filter = filter }
-                        }
+        if vSize == .compact {
+            VStack(spacing: AP.Space.s) {
+                ScrollView {
+                    LazyVGrid(columns: Array(repeating: GridItem(.fixed(80), spacing: AP.Space.s), count: 3), spacing: AP.Space.s) {
+                        filterTiles(page)
                     }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, AP.Space.s)
                 }
-                .padding(.horizontal, AP.Space.m)
+                actions(page)
             }
-            HStack(spacing: 0) {
-                action("Crop", "crop") { showCrop = true }
-                action("Rotate left", "rotate.left") { store.rotate(docID, page.id, by: -1) }
-                action("Rotate right", "rotate.right") { store.rotate(docID, page.id, by: 1) }
-                if pages.count > 1 {
-                    action("All pages", "square.on.square") { store.setFilterForAll(docID, page.filter) }
+            .padding(.bottom, AP.Space.s)
+            .frame(width: 288)
+            .background(AP.Palette.lens)
+        } else {
+            VStack(spacing: AP.Space.m) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: AP.Space.s) {
+                        filterTiles(page)
+                    }
+                    .padding(.horizontal, AP.Space.m)
                 }
-                action("Delete", "trash", destructive: true) { confirmDelete = true }
+                actions(page)
             }
-            .readableWidth(560)
-            .padding(.horizontal, AP.Space.s)
+            .padding(.top, AP.Space.m)
+            .padding(.bottom, AP.Space.s)
+            .background(AP.Palette.lens)
         }
-        .padding(.top, AP.Space.m)
-        .padding(.bottom, AP.Space.s)
-        .background(AP.Palette.lens)
+    }
+
+    private func filterTiles(_ page: PageRecord) -> some View {
+        ForEach(ScanFilter.allCases) { filter in
+            FilterTile(page: page, filter: filter, selected: page.filter == filter) {
+                APHaptics.tap()
+                store.updatePage(docID, page.id) { $0.filter = filter }
+            }
+        }
+    }
+
+    private func actions(_ page: PageRecord) -> some View {
+        HStack(spacing: 0) {
+            action("Crop", "crop") { showCrop = true }
+            action("Rotate left", "rotate.left") { store.rotate(docID, page.id, by: -1) }
+            action("Rotate right", "rotate.right") { store.rotate(docID, page.id, by: 1) }
+            if pages.count > 1 {
+                action("All pages", "square.on.square") { store.setFilterForAll(docID, page.filter) }
+            }
+            action("Delete", "trash", destructive: true) { confirmDelete = true }
+        }
+        .readableWidth(560)
+        .padding(.horizontal, AP.Space.s)
     }
 
     private func action(_ title: String, _ symbol: String, destructive: Bool = false, perform: @escaping () -> Void) -> some View {
@@ -174,7 +202,8 @@ private struct FilterTile: View {
                 Text(filter.shortTitle)
                     .font(AP.Font.caption)
                     .foregroundStyle(selected ? AP.Palette.brass : AP.Palette.mist)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.8)
                     .frame(width: 76)
             }

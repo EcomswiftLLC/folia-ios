@@ -158,15 +158,7 @@ enum PageRenderer {
         case .original:
             return input
         case .auto:
-            var image = input
-            if let enhancer = CIFilter(name: "CIDocumentEnhancer") {
-                enhancer.setValue(input, forKey: kCIInputImageKey)
-                enhancer.setValue(5.0, forKey: "inputAmount")
-                if let out = enhancer.outputImage { image = out }
-            } else {
-                image = flatten(input)
-            }
-            return sharpen(colorControls(image, saturation: 1.05, contrast: 1.1, brightness: 0.01))
+            return sharpen(colorControls(evenLight(input), saturation: 1.05, contrast: 1.1, brightness: 0.01))
         case .magic:
             return sharpen(colorControls(flatten(input), saturation: 1.2, contrast: 1.25, brightness: 0))
         case .gray:
@@ -198,6 +190,34 @@ enum PageRenderer {
         f.inputImage = image
         f.sharpness = 0.35
         return f.outputImage ?? image
+    }
+
+    /// Evens out uneven light and soft shadows for the Auto look. The light falling on the page is estimated from a
+    /// small grey copy (the brightest nearby value, so ink is ignored, then softened) and the page is divided by it,
+    /// so shaded paper comes out as white as well lit paper while colours keep their hue. The estimate has a floor,
+    /// which keeps large dark areas such as photographs dark.
+    private static func evenLight(_ image: CIImage) -> CIImage {
+        let extent = image.extent
+        guard extent.width >= 1, extent.height >= 1, !extent.isInfinite else { return image }
+        let small = downscaled(image, to: 256)
+        let paper = small
+            .applyingFilter("CIColorControls", parameters: [kCIInputSaturationKey: 0])
+            .clampedToExtent()
+            .applyingFilter("CIMorphologyMaximum", parameters: [kCIInputRadiusKey: 3])
+            .applyingGaussianBlur(sigma: 8)
+            .applyingFilter("CIColorClamp", parameters: [
+                "inputMinComponents": CIVector(x: 0.35, y: 0.35, z: 0.35, w: 1),
+                "inputMaxComponents": CIVector(x: 1, y: 1, z: 1, w: 1),
+            ])
+            .cropped(to: small.extent)
+        let light = paper
+            .clampedToExtent()
+            .transformed(by: CGAffineTransform(scaleX: extent.width / small.extent.width, y: extent.height / small.extent.height))
+            .transformed(by: CGAffineTransform(translationX: extent.minX, y: extent.minY))
+            .cropped(to: extent)
+        return light
+            .applyingFilter("CIDivideBlendMode", parameters: [kCIInputBackgroundImageKey: image])
+            .cropped(to: extent)
     }
 
     /// Evens out shadows and uneven light: the blurred page is inverted and added back, so the paper becomes white.

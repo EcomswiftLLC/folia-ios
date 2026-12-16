@@ -99,6 +99,40 @@ final class FoliaTests: XCTestCase {
         XCTAssertGreaterThan(Int(bytes[offset]), 235)
     }
 
+    /// The Auto look evens out the light: a page lit from one side comes out white all over, ink stays dark and a large
+    /// dark area (a picture) is not washed out. Checked at full size and at thumbnail size.
+    func testAutoLookEvensOutUnevenLight() throws {
+        let size = CGSize(width: 1200, height: 1600)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let shaded = UIGraphicsImageRenderer(size: size, format: format).image { context in
+            let space = CGColorSpaceCreateDeviceRGB()
+            let colors = [UIColor(white: 0.98, alpha: 1).cgColor, UIColor(white: 0.72, alpha: 1).cgColor] as CFArray
+            let gradient = CGGradient(colorsSpace: space, colors: colors, locations: [0, 1])!
+            context.cgContext.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: size.width, y: size.height), options: [])
+            UIColor(white: 0.1, alpha: 1).setFill()
+            for row in 0..<8 { context.fill(CGRect(x: 120, y: 200 + row * 70, width: 960, height: 14)) }
+            context.fill(CGRect(x: 350, y: 950, width: 500, height: 400))
+        }
+        let source = try XCTUnwrap(shaded.cgImage)
+
+        for maxSide in [1600, 400] {
+            let out = try XCTUnwrap(PageRenderer.render(source, filter: .auto, quad: nil, quarterTurns: 0, maxSide: maxSide))
+            let data = try XCTUnwrap(out.dataProvider?.data)
+            let bytes = try XCTUnwrap(CFDataGetBytePtr(data))
+            func level(_ x: Double, _ y: Double) -> Int {
+                let column = Int(x * Double(out.width - 1)), row = Int(y * Double(out.height - 1))
+                return Int(bytes[row * out.bytesPerRow + column * (out.bitsPerPixel / 8) + 1])
+            }
+            for (x, y) in [(0.04, 0.04), (0.96, 0.04), (0.04, 0.96), (0.96, 0.96), (0.5, 0.52)] {
+                XCTAssertGreaterThan(level(x, y), 240, "paper at \(x), \(y), side \(maxSide)")
+            }
+            XCTAssertLessThan(level(0.5, 207.0 / 1600), 110, "ink, side \(maxSide)")
+            XCTAssertLessThan(level(0.5, 1150.0 / 1600), 110, "large dark area, side \(maxSide)")
+        }
+    }
+
     func testPerspectiveCropShrinksPage() {
         let cg = makeImage(width: 800, height: 600)
         let quad = Quad(tl: CGPoint(x: 0.1, y: 0.1), tr: CGPoint(x: 0.9, y: 0.1), br: CGPoint(x: 0.9, y: 0.9), bl: CGPoint(x: 0.1, y: 0.9))
